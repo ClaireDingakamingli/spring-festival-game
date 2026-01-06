@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>春节回村模拟器</title>
+    <!-- 使用国内 Staticfile CDN 加速 React 和 Babel -->
+    <script src="https://cdn.staticfile.net/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdn.staticfile.net/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.staticfile.net/babel-standalone/7.23.5/babel.min.js"></script>
+    <!-- Tailwind CSS (通常国内可访问，如遇卡顿可考虑本地化 CSS，这里使用官方 CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 隐藏滚动条但允许滚动 */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 动画定义 */
+        @keyframes slide-up { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-up { animation: slide-up 0.3s ease-out forwards; }
+        @keyframes scale-in { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .animate-scale-in { animation: scale-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-200">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- 图标组件 (内嵌 SVG，无需加载外部图标库) ---
+        const IconWrapper = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+        const Brain = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></IconWrapper>;
+        const Wallet = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></IconWrapper>;
+        const Heart = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></IconWrapper>;
+        const Scale = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></IconWrapper>;
+        const User = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></IconWrapper>;
+        const ArrowRight = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></IconWrapper>;
+        const MessageCircle = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></IconWrapper>;
+        const Trophy = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></IconWrapper>;
+        const AlertTriangle = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></IconWrapper>;
+        const RotateCcw = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></IconWrapper>;
+        const Share2 = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></IconWrapper>;
+        const Check = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><polyline points="20 6 9 17 4 12"/></IconWrapper>;
+
+        // --- 游戏数据与配置 V1.1 ---
+        const INITIAL_STATS = {
+            san: 100,
+            money: 2500,
+            family: 60,
+            weight: 110,
+        };
+
+        const ENDINGS = {
+            INSANE: { title: "村口疯子", desc: "你的精神状态彻底崩溃。大年初一，你在村口情报中心（超市门口）当众表演了一套'科目三'，并试图教会村里的狗。现在的你是全村的传说。", color: "text-purple-400" },
+            BROKE: { title: "吃土还债", desc: "由于挥霍无度，你连回程的高铁票都买不起。你只能留在老家帮二舅种这一季的春玉米，顺便抵债。", color: "text-yellow-500" },
+            DISOWNED: { title: "家族除名", desc: "你的叛逆行为触怒了家族长老会。族谱上你的名字被涂黑，你被踢出了'相亲相爱一家人'微信群。", color: "text-red-500" },
+            FAT: { title: "甚至不像人", desc: "短短七天，你胖了30斤。回公司打卡时人脸识别失败，保安以为你是新来的食堂大厨，死活不让你进写字楼。", color: "text-orange-400" },
+            SURVIVOR: { title: "春节生存大师", desc: "不可思议！你不仅活着回到了工位，还保住了钱包和理智。你熟练掌握了'糊弄学'与'反向画饼'，建议原地出版《春节生存指南》。", color: "text-green-400" },
+        };
+
+        const STORY_EVENTS = [
+            {
+                day: "腊月廿八",
+                title: "春运大迁徙",
+                desc: "12306开售即秒空，你盯着灰色的'候补'按钮陷入沉思。此时黄牛发来了消息。",
+                options: [
+                { text: "含泪加钱找黄牛 (￥-400)", effect: { money: -400, san: 5 }, result: "花了冤枉钱，但至少能坐着回去。虽然旁边的大叔一直在外放抖音。" },
+                { text: "硬座硬抗12小时 (精神-25)", effect: { san: -25, money: 0 }, result: "你的腰仿佛断了，精神状态狂掉。半夜你甚至产生了幻觉，觉得自己在坐过山车。" },
+                { text: "拼老乡的黑车 (钱-200, 体重-2)", effect: { money: -200, weight: -2 }, result: "司机为了省油不开空调，你冻得瑟瑟发抖，消耗了大量卡路里。" }
+                ]
+            },
+            {
+                day: "腊月廿九",
+                title: "进门大考",
+                desc: "刚进家门，妈妈上下打量了你一眼，眼神犀利：'怎么又瘦了/胖了？' '有对象没？'",
+                options: [
+                { text: "立刻开启夸夸模式 (亲情+15)", effect: { family: 15, san: -5 }, result: "你违心地夸赞妈妈烫的'爆炸头'真时尚。家庭地位暂时安全。" },
+                { text: "沉默是金，直接瘫倒 (亲情-10)", effect: { family: -10, san: 5 }, result: "你妈骂骂咧咧地去热饭了，虽然挨骂，但躺着真爽。" },
+                { text: "掏出给爸妈的红包 (钱-1000)", effect: { money: -1000, family: 30 }, result: "钞能力发动！此时此刻，你就是这个家最尊贵的客人。" }
+                ]
+            },
+            {
+                day: "除夕",
+                title: "年夜饭修罗场",
+                desc: "七大姑八大姨齐聚一堂。大姨夹了一块大肥肉给你，随口问道：'现在一个月挣多少啊？'",
+                options: [
+                { text: "如实相告 (精神-10)", effect: { san: -10, family: -5 }, result: "你说出了真实工资。空气突然安静，二舅露出了'我就知道你混得不行'的微笑。" },
+                { text: "吹牛：年薪百万 (精神+10, 风险)", effect: { san: 10, family: 10 }, result: "全场震惊，纷纷给你敬酒。但代价是表弟立马过来找你借钱买皮肤。" },
+                { text: "吃掉肥肉，转移话题 (体重+5)", effect: { weight: 5, family: 5 }, result: "你吞下了那块油腻的肥肉，满嘴流油地称赞'真香'，成功堵住了大姨的嘴。" }
+                ]
+            },
+            {
+                day: "大年初一",
+                title: "熊孩子入侵",
+                desc: "清晨7点，房门被暴力撞开。三个侄子侄女冲进来跳上你的床：'起床发红包啦！'",
+                options: [
+                { text: "死守被窝 (精神-20)", effect: { san: -20, family: -5 }, result: "你在被窝里遭受了物理攻击（踩踏）和魔法攻击（尖叫），精神状态濒临崩溃。" },
+                { text: "破财免灾 (钱-800)", effect: { money: -800, family: 15 }, result: "你含泪发了三个大红包。孩子们拿着钱跑了，世界终于清静了。" },
+                { text: "祸水东引 (口才判定)", effect: { family: -10, san: 5 }, result: "你骗他们说：'二舅那里的红包更大！' 孩子们呼啸而去，二舅对你怒目而视。" }
+                ]
+            },
+            {
+                day: "大年初二",
+                title: "相亲局",
+                desc: "被骗去'喝茶'，结果对面坐着村头王媒婆介绍的'优质对象'，对方张口就是'彩礼'和'三胎'。",
+                options: [
+                { text: "发疯文学劝退 (精神+20)", effect: { san: 20, family: -20 }, result: "你问对方'生孩子能报销吗？能替我上班吗？'，对方骂骂咧咧地走了。" },
+                { text: "礼貌敷衍加微信 (精神-10)", effect: { san: -10, family: 5 }, result: "加了微信，变成了朋友圈的点赞之交，维持了表面的体面。" },
+                { text: "疯狂点菜吃回本 (钱-100, 体重+4)", effect: { money: -100, weight: 4 }, result: "既然来了就别亏待嘴。你吃了三人份的点心，对方看你的眼神像看饭桶。" }
+                ]
+            },
+            {
+                day: "大年初四",
+                title: "同学聚会",
+                desc: "曾经的班花班草，如今有的秃顶有的发福。班长正在炫耀他的大G，气氛尴尬。",
+                options: [
+                { text: "埋头苦吃 (体重+5)", effect: { weight: 5, san: 5 }, result: "你默默吃了三盘酱肘子，快乐是自己的，脂肪也是。" },
+                { text: "推销保险 (精神-5)", effect: { san: -5, money: 0 }, result: "为了避免尴尬，你开始给老同学推销保险，成功让所有人远离了你。" },
+                { text: "凡尔赛发言 (精神+15)", effect: { san: 15, family: 0 }, result: "你淡淡地说：'大G太费油，还是我的共享单车环保'。全场陷入死一般的寂静。" }
+                ]
+            },
+            {
+                day: "大年初六",
+                title: "返程前的馈赠",
+                desc: "假期余额不足。爸妈开始往你行李箱里塞东西：腊肉、活鸡、甚至还有两桶油。",
+                options: [
+                { text: "照单全收 (体重+5)", effect: { weight: 5, family: 10 }, result: "你背着比你还重的特产，感觉像是一个逃荒的难民，但爸妈很开心。" },
+                { text: "极力拒绝 (亲情-15)", effect: { family: -15, money: 0 }, result: "妈妈觉得你嫌弃家里的东西，抹起了眼泪，这让你良心不安。" },
+                { text: "偷偷叫快递 (钱-200)", effect: { money: -200, family: 5 }, result: "你花巨资叫了顺丰冷链。箱子轻了，钱包也轻了。" }
+                ]
+            },
+            {
+                day: "大年初七",
+                title: "开工大吉",
+                desc: "闹钟响了，该回大厂搬砖了。看着镜子里的自己，你决定...",
+                options: [
+                { text: "带上痛苦面具上班 (精神-20)", effect: { san: -20, money: 2000 }, result: "开工大吉，虽然心在滴血，但为了那200块的开工利是，忍了！" },
+                { text: "请病假再苟一天 (钱-300)", effect: { money: -300, san: 10 }, result: "全勤奖没了，工资扣了，但在出租屋躺平的一天是无价的。" }
+                ]
+            }
+        ];
+
+        const RANDOM_EVENTS = [
+            { text: "二姑把你P过的照片发到了家族群", change: { san: -8 } },
+            { text: "抢到了老板发的拼手气红包！", change: { money: 200, san: 5 } },
+            { text: "半夜饿了，偷吃了两块年糕", change: { weight: 2, san: 2 } },
+            { text: "隔壁小孩放鞭炮炸到了你的窗户", change: { san: -15 } },
+            { text: "奶奶偷偷塞给你500块压岁钱", change: { family: 5, money: 500 } }
+        ];
+
+        // --- 核心组件 ---
+        const ProgressBar = ({ value, max, color, icon: Icon, label, warningThreshold }) => {
+            const isWarning = value <= (warningThreshold || 0);
+            return (
+                <div className="mb-3 relative group">
+                    <div className="flex justify-between items-center mb-1 text-xs text-gray-400 font-mono">
+                        <span className={`flex items-center gap-1 ${isWarning ? 'text-red-400 animate-pulse' : ''}`}>
+                            <Icon size={14} /> {label} {isWarning && '!'}
+                        </span>
+                        <span>{value}</span>
+                    </div>
+                    <div className="h-3 w-full bg-gray-800 rounded-full overflow-hidden border border-gray-700 relative">
+                        <div
+                            className={`h-full ${color} transition-all duration-500 ease-out`}
+                            style={{ width: `${Math.min(100, Math.max(0, (value / max) * 100))}%` }}
+                        />
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [gameState, setGameState] = useState('INTRO');
+            const [dayIndex, setDayIndex] = useState(0);
+            const [stats, setStats] = useState(INITIAL_STATS);
+            const [log, setLog] = useState([]);
+            const [currentEvent, setCurrentEvent] = useState(null);
+            const [showResult, setShowResult] = useState(false);
+            const [lastResultText, setLastResultText] = useState("");
+            const [isCopied, setIsCopied] = useState(false);
+            const logEndRef = useRef(null);
+
+            const startGame = () => {
+                setStats(INITIAL_STATS);
+                setDayIndex(0);
+                setLog(["> 系统初始化完成...", "> 载入春节模块...", "> 目标：存活至初七"]);
+                setGameState('PLAYING');
+                setCurrentEvent(STORY_EVENTS[0]);
+                setShowResult(false);
+                setIsCopied(false);
+            };
+
+            useEffect(() => {
+                logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            }, [log, showResult]);
+
+            const checkEndingCondition = (currentStats) => {
+                if (currentStats.san <= 0) return ENDINGS.INSANE;
+                if (currentStats.money <= 0) return ENDINGS.BROKE;
+                if (currentStats.family <= 0) return ENDINGS.DISOWNED;
+                return null;
+            };
+
+            const handleOptionClick = (option) => {
+                const newStats = { ...stats };
+                const changesLog = [];
+
+                if (option.effect.san) {
+                    newStats.san += option.effect.san;
+                    changesLog.push(`精神 ${option.effect.san > 0 ? '+' : ''}${option.effect.san}`);
+                }
+                if (option.effect.money) {
+                    newStats.money += option.effect.money;
+                    changesLog.push(`金钱 ${option.effect.money > 0 ? '+' : ''}${option.effect.money}`);
+                }
+                if (option.effect.family) {
+                    newStats.family += option.effect.family;
+                    changesLog.push(`亲情 ${option.effect.family > 0 ? '+' : ''}${option.effect.family}`);
+                }
+                if (option.effect.weight) {
+                    newStats.weight += option.effect.weight;
+                    changesLog.push(`体重 ${option.effect.weight > 0 ? '+' : ''}${option.effect.weight}`);
+                }
+
+                setStats(newStats);
+                setLog(prev => [...prev, `[${STORY_EVENTS[dayIndex].day}] 选择: ${option.text}`]);
+                setLastResultText({ text: option.result, changes: changesLog.join(', ') });
+                setShowResult(true);
+
+                if (!checkEndingCondition(newStats) && Math.random() > 0.65) {
+                    const randomEvt = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+                    setTimeout(() => {
+                        setLog(prev => [...prev, `[突发事件] ${randomEvt.text}`]);
+                        setStats(curr => {
+                            if (checkEndingCondition(curr)) return curr;
+                            const s = { ...curr };
+                            if(randomEvt.change.san) s.san += randomEvt.change.san;
+                            if(randomEvt.change.money) s.money += randomEvt.change.money;
+                            if(randomEvt.change.family) s.family += randomEvt.change.family;
+                            if(randomEvt.change.weight) s.weight += randomEvt.change.weight;
+                            return s;
+                        });
+                    }, 800);
+                }
+            };
+
+            const handleContinue = () => {
+                const badEnding = checkEndingCondition(stats);
+                if (badEnding) {
+                    triggerEnding(badEnding);
+                    return;
+                }
+
+                if (dayIndex >= STORY_EVENTS.length - 1) {
+                    if (stats.weight >= 135) {
+                        triggerEnding(ENDINGS.FAT);
+                    } else {
+                        triggerEnding(ENDINGS.SURVIVOR);
+                    }
+                    return;
+                }
+
+                setShowResult(false);
+                setDayIndex(prev => prev + 1);
+                setCurrentEvent(STORY_EVENTS[dayIndex + 1]);
+            };
+
+            const triggerEnding = (endingData) => {
+                setCurrentEvent({ ...endingData, isEnding: true });
+                setGameState('ENDING');
+            };
+
+            const handleShare = () => {
+                const text = `【春节回村模拟器】\n💀 结局：${currentEvent.title}\n📅 存活：Day ${dayIndex + 1}\n🧠 精神状态：${stats.san}\n💰 存款：￥${stats.money}\n🐷 体重变化：${stats.weight - 110 > 0 ? '+' : ''}${stats.weight - 110}斤\n----------------\n快来看看你能不能活过初七！`;
+
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    setIsCopied(true);
+                    setTimeout(() => setIsCopied(false), 2500);
+                } catch (err) {
+                    console.error('Failed to copy', err);
+                    alert('复制失败，请截图分享');
+                }
+                document.body.removeChild(textArea);
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-950 text-gray-200 font-sans flex justify-center items-center p-4">
+                    <div className="w-full max-w-md bg-gray-900 border border-gray-800 rounded-xl shadow-2xl overflow-hidden flex flex-col h-[90vh] md:h-[800px] relative ring-1 ring-white/10">
+
+                        {/* --- 顶部状态栏 --- */}
+                        <div className="bg-gray-800/80 backdrop-blur-md p-4 border-b border-gray-700 z-10 sticky top-0">
+                            <div className="flex justify-between items-center mb-4">
+                                <h1 className="text-lg font-bold text-white flex items-center gap-2">
+                                <span className="bg-red-600 text-white px-2 py-0.5 rounded text-xs font-bold tracking-wider">春节版</span>
+                                回村模拟器
+                                </h1>
+                                <span className="text-xs bg-gray-700 px-2 py-1 rounded text-gray-300 font-mono border border-gray-600">
+                                Day {dayIndex + 1}/{STORY_EVENTS.length}
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+                                <ProgressBar value={stats.san} max={100} color="bg-purple-500" icon={Brain} label="精神状态" warningThreshold={20} />
+                                <ProgressBar value={stats.money} max={5000} color="bg-green-500" icon={Wallet} label="余额" warningThreshold={500} />
+                                <ProgressBar value={stats.family} max={100} color="bg-red-500" icon={Heart} label="亲情值" warningThreshold={20} />
+                                <ProgressBar value={stats.weight} max={160} color="bg-orange-500" icon={Scale} label="体重(斤)" />
+                            </div>
+                        </div>
+
+                        {/* --- 游戏主区域 --- */}
+                        <div className="flex-1 overflow-y-auto p-4 bg-gray-950 relative scrollbar-hide">
+                            <div className="space-y-3 mb-32 opacity-60 text-sm font-mono pb-4">
+                                {log.map((entry, idx) => (
+                                <div key={idx} className={`leading-relaxed border-l-2 pl-2 ${
+                                    entry.includes('突发') ? 'border-yellow-500 text-yellow-500' :
+                                    entry.includes('选择') ? 'border-blue-500 text-blue-300' :
+                                    'border-gray-700 text-gray-500'
+                                }`}>
+                                    {entry}
+                                </div>
+                                ))}
+                                <div ref={logEndRef} />
+                            </div>
+
+                            <div className="fixed bottom-0 left-0 right-0 p-4 md:absolute md:w-full bg-gradient-to-t from-gray-900 via-gray-900 to-transparent pt-12">
+                                <div className="max-w-md mx-auto">
+
+                                    {gameState === 'INTRO' && (
+                                        <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center animate-fade-in shadow-2xl">
+                                            <div className="mb-4 flex justify-center">
+                                                <div className="bg-red-500/10 p-4 rounded-full text-red-500 animate-pulse">
+                                                    <User size={40} />
+                                                </div>
+                                            </div>
+                                            <h2 className="text-2xl font-bold text-white mb-2">春节生存挑战</h2>
+                                            <p className="text-gray-400 mb-6 text-sm leading-relaxed">
+                                                你的目标：在七大姑八大姨的围攻下存活至初七。<br/>
+                                                <span className="text-red-400 text-xs">警告：如果在饭桌上怼亲戚，请做好被逐出家门的准备。</span>
+                                            </p>
+                                            <button onClick={startGame} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 px-4 rounded-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-red-900/50">
+                                                开始受苦 <ArrowRight size={18} />
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    {gameState === 'PLAYING' && !showResult && (
+                                        <div className="bg-gray-800 border border-gray-600 rounded-xl p-5 shadow-2xl animate-slide-up ring-1 ring-white/5">
+                                            <div className="flex justify-between items-start mb-3">
+                                                <span className="text-red-400 text-[10px] font-bold tracking-widest uppercase border border-red-900 bg-red-950/50 px-2 py-0.5 rounded">
+                                                    Current Event
+                                                </span>
+                                                <span className="text-gray-500 text-xs font-mono">{currentEvent?.day}</span>
+                                            </div>
+                                            <h3 className="text-lg font-bold text-white mb-2">{currentEvent?.title}</h3>
+                                            <p className="text-gray-300 mb-6 text-sm leading-relaxed">
+                                                {currentEvent?.desc}
+                                            </p>
+                                            <div className="space-y-2.5">
+                                                {currentEvent?.options.map((opt, idx) => (
+                                                <button key={idx} onClick={() => handleOptionClick(opt)} className="w-full text-left bg-gray-700/50 hover:bg-gray-700 active:bg-gray-600 p-3.5 rounded-lg border border-gray-600 hover:border-gray-500 transition-all text-sm group relative overflow-hidden">
+                                                    <div className="flex justify-between items-center relative z-10">
+                                                        <span className="text-gray-200 group-hover:text-white font-medium">{opt.text}</span>
+                                                    </div>
+                                                </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {gameState === 'PLAYING' && showResult && (
+                                        <div className="bg-gray-800 border border-blue-500/30 rounded-xl p-6 text-center shadow-2xl animate-fade-in">
+                                            <div className="mb-3 flex justify-center text-blue-400">
+                                                <MessageCircle size={32} />
+                                            </div>
+                                            <h3 className="text-lg font-bold text-white mb-2">结果</h3>
+                                            <p className="text-gray-300 mb-2 text-sm">{lastResultText.text}</p>
+                                            <p className="text-xs text-gray-500 font-mono mb-6 pb-4 border-b border-gray-700">{lastResultText.changes}</p>
+                                            <button onClick={handleContinue} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-lg shadow-blue-900/50">
+                                                继续...
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    {gameState === 'ENDING' && (
+                                        <div className="bg-gray-800 border-2 border-red-500/50 rounded-xl p-6 text-center shadow-2xl animate-scale-in">
+                                            <div className="mb-4 flex justify-center">
+                                                {currentEvent.title.includes('大师') ?
+                                                <Trophy size={56} className="text-yellow-400 animate-bounce" /> :
+                                                <AlertTriangle size={56} className="text-red-500 animate-pulse" />
+                                                }
+                                            </div>
+                                            <h2 className={`text-2xl font-bold mb-2 ${currentEvent.color || 'text-white'}`}>
+                                                {currentEvent.title}
+                                            </h2>
+                                            <div className="bg-black/20 p-4 rounded-lg mb-6 text-sm text-gray-300 border border-white/5 leading-relaxed">
+                                                {currentEvent.desc}
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-3 text-xs font-mono text-gray-400 mb-6">
+                                                <div className="bg-gray-700/50 p-2 rounded border border-gray-600">剩余精神状态: {stats.san}</div>
+                                                <div className="bg-gray-700/50 p-2 rounded border border-gray-600">最终存款: ￥{stats.money}</div>
+                                            </div>
+                                            <div className="space-y-3">
+                                                <button onClick={startGame} className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                                                    <RotateCcw size={18} /> 再来一次
+                                                </button>
+                                                <button onClick={handleShare} className={`w-full border ${isCopied ? 'border-green-500 text-green-500' : 'border-gray-600 text-gray-400 hover:text-white'} py-2 rounded text-sm flex items-center justify-center gap-2 transition-all duration-300`}>
+                                                    {isCopied ? <Check size={14} /> : <Share2 size={14} />}
+                                                    {isCopied ? '战报已复制！' : '分享我的惨痛经历'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 底部装饰 */}
+                        <div className="bg-yellow-500 h-1 absolute top-0 left-0 w-full z-50 shadow-[0_0_10px_rgba(234,179,8,0.5)]"></div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
