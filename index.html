@@ -4,11 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>春节回村模拟器</title>
-    <!-- 使用国内 Staticfile CDN 加速 React 和 Babel -->
-    <script src="https://cdn.staticfile.net/react/18.2.0/umd/react.production.min.js"></script>
-    <script src="https://cdn.staticfile.net/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-    <script src="https://cdn.staticfile.net/babel-standalone/7.23.5/babel.min.js"></script>
-    <!-- Tailwind CSS (通常国内可访问，如遇卡顿可考虑本地化 CSS，这里使用官方 CDN) -->
+    <!-- 使用本地库，避免CDN网络问题 -->
+    <script src="lib/react.production.min.js"></script>
+    <script src="lib/react-dom.production.min.js"></script>
+    <script src="lib/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* 隐藏滚动条但允许滚动 */
@@ -21,10 +20,46 @@
         .animate-scale-in { animation: scale-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
         .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
+
+        /* 突发事件弹窗动画 */
+        @keyframes drop-in {
+            0% { transform: translateY(-100%); opacity: 0; }
+            50% { transform: translateY(10%); opacity: 1; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .animate-drop-in { animation: drop-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards; }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.8); }
+        }
+        .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.5s ease-in-out; }
     </style>
 </head>
 <body class="bg-gray-950 text-gray-200">
     <div id="root"></div>
+
+    <script>
+        // 全局错误捕获
+        window.addEventListener('error', function(e) {
+            console.error('全局错误:', e.message, e.filename, e.lineno);
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; background: #ff0000; color: white; padding: 20px; z-index: 99999; font-family: monospace;';
+            errorDiv.innerHTML = '<strong>错误:</strong> ' + e.message + '<br><strong>位置:</strong> ' + e.filename + ':' + e.lineno;
+            document.body.appendChild(errorDiv);
+        });
+
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('未处理的Promise错误:', e.reason);
+        });
+    </script>
 
     <script type="text/babel">
         const { useState, useEffect, useRef } = React;
@@ -50,10 +85,122 @@
 
         // --- 游戏数据与配置 V2.0 ---
         const INITIAL_STATS = {
-            san: 50,
-            money: 1500,
-            family: 40,
-            weight: 120,
+            san: 40,
+            money: 800,
+            family: 30,
+            weight: 125,
+        };
+
+        // 结局称号库（真实网络梗+春节场景）
+        const ENDING_TITLES = {
+            INSANE: [
+                { title: "村口传说人物", desc: "你的精神状态彻底崩溃。大年初一，你在村口超市门口当众表演科目三，被二舅拍成抖音，播放量100万+。现在全村人都认识你了！" },
+                { title: "春节精神崩溃", desc: "你在年夜饭上突然大笑三小时停不下来。亲戚们说你'压力太大了'，但你只是想：人类为什么要过年？" },
+                { title: "村口社死王者", desc: "你在家族群里发了张表情包，结果发成了自己的黑历史照片。三天没敢出门，全村人都在讨论你的'壮举'。" },
+                { title: "春节逃跑计划失败", desc: "你试图装病逃避过年，被妈妈当场识破。爸爸说'隔壁小王都回来了'。你内心：我只是想静静..." }
+            ],
+            BROKE: [
+                { title: "负债累累打工人", desc: "你连回城的高铁票都买不起。只能留在老家帮二舅放羊抵债。朋友圈发了《我在北方的风雪里放羊》，获赞200。" },
+                { title: "春节破产实录", desc: "七天花了三万，现在全身上下只剩200块。妈妈说'明年别回来了'，你：正合我意！" },
+                { title: "红包黑洞", desc: "发出去的红包比收到的多十倍。亲戚们说你'大气'，你内心：我那是被逼的！" },
+                { title: "返程票难民", desc: "你买不起返程票，在火车站蹲了三天。最后老板看不下去，给你打了钱才回来。" }
+            ],
+            DISOWNED: [
+                { title: "家族反面教材", desc: "你的叛逆行为触怒了家族长老会。族谱上你的名字被涂黑，被踢出'相亲相爱一家人'群。成了亲戚教育孩子的反面教材。" },
+                { title: "春节社死全场", desc: "你在家族群里怼了三姑婆，被全家族拉黑。爸爸说'今年这年算是过毁了'。你内心：我只是说了实话..." },
+                { title: "亲戚公敌", desc: "你拒绝给所有小孩发红包。现在孩子们看见你就跑，大人们在背后说你'小气'。你内心：我也要生存啊！" },
+                { title: "被踢出族谱", desc: "妈妈说'从今天起你没我这个儿子'。你在村口流浪三天，最后被奶奶偷偷接回家。" }
+            ],
+            FAT: [
+                { title: "人类无法识别", desc: "短短七天，你胖了30斤。回公司打卡时人脸识别失败，保安以为你是来应聘食堂大厨的，死活不让你进写字楼。" },
+                { title: "春节养猪计划", desc: "你在老家狂吃海塞，体重秤被你踩坏了。妈妈说'这才叫有福气'，你内心：福气是个啥？" },
+                { title: "脸盲认证失败", desc: "你胖到连亲妈都认不出来了。开门的时候妈妈问'你找谁'，你说'妈，我是你儿啊'。" },
+                { title: "春节干饭冠军", desc: "七天吃了21顿大餐，体重创历史新高。回公司第一天被误认为是新来的胖同事。" }
+            ],
+            TYCOON: [
+                { title: "春节首富", desc: "你靠打麻将连赢三天，收的红包比发的多十倍。表弟表妹们纷纷改口叫你'富豪哥'。你豪掷千金买了一等座，在朋友圈晒了七张高铁照片。" },
+                { title: "红包大亨", desc: "你总共发出10000元红包，收回30000元。亲戚们都说你'会投资'，你内心：这叫风险对冲！" },
+                { title: "麻将之神", desc: "你在牌桌无敌手，七天赢了15000。二舅说'明年别来了'，但每年都主动喊你玩。" },
+                { title: "春节投资大师", desc: "你用5000元压岁钱投资，七天赚了8000。亲戚们纷纷请教你理财，你内心：其实我只是运气好..." }
+            ],
+            MUMMY: [
+                { title: "家族吉祥物", desc: "你用完美的'马屁功'征服了所有亲戚。三姑婆要把女儿嫁给你，五舅要收你当干儿子。明年春节你会更忙，建议提前请假。" },
+                { title: "亲戚团宠", desc: "七大姑八大姨争着留你在你家过年。妈妈说'这孩子有人缘'，你内心：我只是会来事儿..." },
+                { title: "拜年机器", desc: "你一天拜访了20家亲戚，每个人都说'这孩子懂事'。妈妈在朋友圈晒了你三天，配文'这是我生的娃'。" },
+                { title: "春节社交天花板", desc: "你在家族群发的消息，条条都是99+。亲戚们都夸你会来事，你被推选为下届家族群群主。" }
+            ],
+            NERD: [
+                { title: "悟道飞升", desc: "在催婚攀比的重压下，你的精神突破了人类极限。大年初五你突然顿悟，决定留在老家开悟道馆。法号'春节'，专治春节焦虑症。" },
+                { title: "春节哲学家", desc: "你在年夜饭上发表了《论春节的本质是情感绑架》的演讲。全场沉默三分钟，奶奶鼓掌说'说得好'。" },
+                { title: "佛系青年", desc: "你七天没出过房门，在房间里打坐冥想。亲戚们说你'修仙了'，你内心：这才是过年的正确姿势。" },
+                { title: "春节顿悟者", desc: "你在看春晚时突然悟透人生意义。从此以后，任何亲戚问题都无法击倒你。家族传说：此子已臻化境。" }
+            ],
+            PARIAH: [
+                { title: "全村公敌", desc: "你在麻将桌上把亲戚的钱都赢光了。现在全村人看见你都绕道走，连村口的狗都不叫你了。你赢了钱，输了亲情，输了人生。" },
+                { title: "牌桌终结者", desc: "你把三个舅舅打哭了。他们联合起来禁止你上桌，说你'太狠了'。你内心：这是技术！" },
+                { title: "亲戚收割机", desc: "七天赢了20000块，亲戚们看见你都躲。妈妈说'明年别下了'，你：他们这是嫉妒！" },
+                { title: "春节孤独王者", desc: "你把所有亲戚都得罪了，现在一个人在家吃泡面。但你看着银行卡余额，觉得：值了！" }
+            ],
+            RICH_SAD: [
+                { title: "富丧比", desc: "你赚了不少钱，但精神状态崩溃了。你在家族群发了'有钱但很痛苦'的朋友圈，被亲戚们说'凡尔赛'。有钱人的痛苦，凡人根本不懂。" },
+                { title: "有钱人的崩溃", desc: "你有20000余额，但精神只剩下5。每天在豪华房间里失眠，亲戚们说'你这是身在福中不知福'。" },
+                { title: "土豪的眼泪", desc: "你花钱买遍了所有年货，但内心空虚。在烟花绽放的那一刻，你哭了：有钱真的不能买到快乐。" },
+                { title: "金钱奴隶", desc: "你七天赚了15000，但失去了一切社交。妈妈说'你除了钱还剩什么'，你陷入沉思..." }
+            ],
+            LONELY_RICH: [
+                { title: "金光闪闪的孤儿", desc: "你赚了大钱但六亲不认。亲戚们在背后议论：'这孩子冷血的，只认钱不认人'。你坐在钱堆上，感到前所未有的孤独。" },
+                { title: "冷血富豪", desc: "你有30000余额，但亲情值只有5。亲戚们说'这孩子变了'，你内心：我本来就这样。" },
+                { title: "孤寡富豪", desc: "你有20000余额，但家族聚会一个人去。除夕夜一个人吃外卖，刷着朋友圈的团圆饭，你流下了眼泪。" },
+                { title: "金钱孤岛", desc: "你是全村最有钱的人，也是最孤独的人。村口的小孩都不敢靠近你，你内心：这就是有钱的代价..." }
+            ],
+            SOCIAL_KING: [
+                { title: "社交牛逼症", desc: "你在春节期间社交表现满分，亲戚们都夸你会来事。妈妈连续三天在朋友圈晒你，配文'我家的孩子最优秀'。虽然有点虚，但爽！" },
+                { title: "春节交际花", desc: "你每天要赴8场饭局，微信加了200个亲戚。现在你是家族群最活跃的人，连80岁的奶奶都给你点赞。" },
+                { title: "人脉之王", desc: "你在春节建立了强大的人际网络。从村长到村口保安，没人不认识你。妈妈说'以后办事不用愁了'。" },
+                { title: "亲戚红人", desc: "你在家族群的存在感超过群主。每天@你的消息比新年祝福还多，你成了春节的焦点人物。" }
+            ],
+            SLAVE: [
+                { title: "打工人永不屈服", desc: "你像个永动机一样帮家里干活、做饭、洗衣服。亲戚们夸你'真孝顺'，你内心：我只是不想听唠叨罢了。春节就是一场大型劳动节。" },
+                { title: "家庭劳动力", desc: "你七天洗了500个碗，扫了200次地，擦了50次玻璃。妈妈说'这孩子没白养'，你累得想哭。" },
+                { title: "春节牛马", desc: "你像个NPC一样被亲戚们使唤。买酱油、取快递、看孩子...七天没停过。亲戚们说'你真能干'，你：我只是在练级。" },
+                { title: "家族免费劳力", desc: "你成了全家族的免费帮工。从早忙到晚，连玩手机的时间都没有。妈妈说'这孩子懂事了'，你：我是被迫的..." }
+            ],
+            GAMBLER: [
+                { title: "赌神附体", desc: "你连续七天打麻将，赢得盆满钵满。但你的眼睛红了，背也驼了。妈妈说：'再打下去，你就要成职业赌神了'。" },
+                { title: "牌桌常青树", desc: "你在麻将桌上创造了七连胜神话。亲戚们给你起了个外号'春节赌神'，你内心：我只想回家睡觉..." },
+                { title: "幸运之神眷顾", desc: "你猜拳从没输过，麻将把把胡。亲戚们说'你这孩子手气太好了'，要你天天上桌。" },
+                { title: "春节欧皇", desc: "你抽中了所有奖品的特等奖，抢红包永远是运气王。亲戚们都说你是'福星'，要你摸他们的手机祈福。" }
+            ],
+            FOODIE: [
+                { title: "干饭人总冠军", desc: "你一路狂吃，体重飙升。亲戚们说你'能吃是福'，你也这么安慰自己。回公司时体重秤坏了，你把它当成了吉兆。" },
+                { title: "春节食神", desc: "你七天吃了150个饺子、20只鸡、5条鱼。妈妈说'这孩子真能吃'，你内心：民以食为天！" },
+                { title: "美食探险家", desc: "你吃遍了所有亲戚家的年夜饭。现在你的胃已经练到'铁胃'级别，多少顿都不怕。" },
+                { title: "吃货的胜利", desc: "你在春节吃了这辈子最多的东西。体重秤显示：+30斤。你发了朋友圈'这年没白过'。" }
+            ],
+            SURVIVOR: [
+                { title: "平平无奇的胜利", desc: "你像个魔术师一样完美平衡了所有因素。既没得罪人，钱包也没空，精神还算正常。这就是传说中的'春节生存艺术'，建议出书！" },
+                { title: "春节存活者", desc: "你在七天里活下来了！虽然没有任何亮点，但也没有任何槽点。妈妈说'今年还算正常'，你：这就是胜利！" },
+                { title: "稳如老狗", desc: "你保持了完美的平衡。不多不少，不好不坏。亲戚们对你印象'就那样'，你内心：低调才是王道。" },
+                { title: "普通玩家", desc: "你的春节平平淡淡。没有高潮，没有低谷，就是普普通通过了个年。亲戚们很快就忘了你的存在..." }
+            ],
+            BALANCED: [
+                { title: "六边形战士", desc: "各项数值都维持在黄金区间！你不卑不亢，有礼有节，进退有度。亲戚们都挑不出你的毛病，称你为'春节生存教科书'。" },
+                { title: "完美平衡大师", desc: "你的精神、金钱、亲情、体重达到了完美平衡。亲戚们都说'这孩子长大了'，你内心：我只是在游戏。" },
+                { title: "春节生存教科书", desc: "你用教科书般的操作完成了春节挑战。不偏不倚，中庸之道，亲戚们挑不出任何毛病。" },
+                { title: "春节全能王", desc: "你在所有方面都表现出色。既有钱又有人缘，精神还稳定。妈妈在家族群夸了你七天，配文'别人家的孩子'。" }
+            ],
+            FAILURE: [
+                { title: "全面崩溃", desc: "精神、金钱、亲情、体重全部失控。大年初七凌晨你偷偷逃回城市，换了手机号。春节？那是什么？能吃吗？" },
+                { title: "春节灾难现场", desc: "你的春节是一场彻底的失败。钱花光了，亲戚得罪了，精神崩溃了，体重爆表了。明年？明年不回来了！" },
+                { title: "春节生存失败", desc: "你在所有方面都失败了。现在你是家族传说中'最惨的一年'。妈妈说'明年别回来添乱了'。" },
+                { title: "春节悲剧", desc: "七天里，你经历了人生最低谷。破产后被亲戚嘲笑，精神崩溃后表演科目三，胖了30斤被认不出来。春节：1，你：0。" }
+            ]
+        };
+
+        // 从称号库中随机选择一个
+        const getRandomEnding = (endingType) => {
+            const titles = ENDING_TITLES[endingType];
+            return titles[Math.floor(Math.random() * titles.length)];
         };
 
         const ENDINGS = {
@@ -105,6 +252,78 @@
                     { text: "怂了，还是高铁安全", effect: { money: -150, san: -5, family: -3, weight: 0 }, result: "你担心安全问题，最后还是坐了高铁。虽然安全，但你在朋友圈看到拼车的人已经到家晒火锅了。" },
                     { text: "拉上怨种朋友一起", effect: { money: -250, san: 12, family: 10, weight: -2 }, result: "你拉上隔壁村发小一起，路上斗地主赢了他50块。友情的小船，说翻就翻。" }
                     ]
+                },
+                {
+                    title: "行李打包难题",
+                    desc: "要带回家的东西实在太多了：特产、给父母的礼物、过年衣服、电脑...",
+                    options: [
+                    { text: "能塞就塞，硬塞！", effect: { money: 0, san: -10, family: 0, weight: -5 }, result: "你把行李箱塞到爆裂，路上累得半死。但至少所有东西都带回了。" },
+                    { text: "精简再精简", effect: { money: -100, san: 5, family: 0, weight: 0 }, result: "你果断放弃了50%的东西，改用快递寄。虽然花了钱，但轻松不少。" },
+                    { text: "让爸妈来接，分担行李", effect: { money: 0, san: 8, family: 15, weight: -2 }, result: "爸妈开车来接你，虽然要等一小时，但不用扛行李的感觉真好！" }
+                    ]
+                },
+                {
+                    title: "高速堵车现场",
+                    desc: "刚上高速就堵成狗，导航显示前方拥堵15公里。你看着窗外望不到头的车龙...",
+                    options: [
+                    { text: "下车散步，认识老乡", effect: { money: 0, san: 10, family: 8, weight: -3 }, result: "你在高速上溜达，认识了三个同村的老乡。还加了个'老乡拼车群'。" },
+                    { text: "刷剧打发时间", effect: { money: 0, san: 8, family: 0, weight: 0 }, result: "你刷完了两集电视剧。虽然浪费时间，但至少精神愉悦。" },
+                    { text: "暴躁狂按喇叭", effect: { money: 0, san: -15, family: -5, weight: 0 }, result: "你按喇叭按到手指抽筋。旁边司机下车找你理论，差点打起来。" }
+                    ]
+                },
+                {
+                    title: "服务区宰客",
+                    desc: "在高速服务区休息，发现泡面卖15元一桶，充电桩排队两小时。",
+                    options: [
+                    { text: "忍痛消费", effect: { money: -100, san: 5, family: 0, weight: 2 }, result: "花了100吃了个快餐。虽然贵，但至少填饱了肚子。" },
+                    { text: "啃干粮，省钱", effect: { money: 0, san: -5, family: 0, weight: 0 }, result: "你啃着自带的面包，看着别人吃大餐。但省了100块，心里美滋滋。" },
+                    { text: "去服务区超市闲逛", effect: { money: -50, san: 8, family: 5, weight: 1 }, result: "买了点特产，虽然花了钱，但老板娘和你聊得挺开心。" }
+                    ]
+                },
+                {
+                    title: "回家前的最后一天工作",
+                    desc: "明天就要回家了，今天还有一堆工作要做。老板突然发消息：'这个方案再改改'",
+                    options: [
+                    { text: "熬夜加班，完美收尾", effect: { money: 0, san: -20, family: 5, weight: -2 }, result: "你熬到凌晨三点改完方案，老板很满意。但你顶着黑眼圈上了高铁。" },
+                    { text: "摸鱼到点，准时下班", effect: { money: 0, san: 10, family: -5, weight: 0 }, result: "你准点下班，老板在群里@你。但你心里：关我屁事，我要回家！" },
+                    { text: "委婉拒绝，说明天要回家", effect: { money: 0, san: 5, family: 0, weight: 0 }, result: "老板说'那你先走吧'。虽然没有加分，但也没扣分，和平收场。" }
+                    ]
+                },
+                {
+                    title: "给父母的礼物",
+                    desc: "路过商场，想着给爸妈带点礼物。但你看着标价牌陷入沉思...",
+                    options: [
+                    { text: "豪掷千金，买保健品", effect: { money: -1500, san: 15, family: 25, weight: 0 }, result: "花了1500买了各种保健品。妈妈感动得哭了，爸爸说'乱花钱'但笑得合不拢嘴。" },
+                    { text: "买实用物品", effect: { money: -300, san: 8, family: 15, weight: 0 }, result: "买了按摩仪和保暖内衣。爸妈说很实用，夸你会过日子。" },
+                    { text: "什么都不买，回家再给钱", effect: { money: 0, san: -5, family: -5, weight: 0 }, result: "你什么都没买。爸妈说你'空手回家'，有点失望。" }
+                    ]
+                },
+                {
+                    title: "朋友圈晒行程",
+                    desc: "出发前你发了个朋友圈：'终于要回家了！'结果收到20条评论'路上注意安全'",
+                    options: [
+                    { text: "逐条回复", effect: { money: 0, san: -10, family: 15, weight: 0 }, result: "你花了两小时回复所有人。手指都酸了，但收获了'贴心'的好评。" },
+                    { text: "统一回复'谢谢关心'", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你在下面统一回复了一条。有人点赞说'高效'。" },
+                    { text: "假装没看到", effect: { money: 0, san: 10, family: -5, weight: 0 }, result: "你直接忽略了。有人说'这孩子架子真大'，但你心里：我只是懒得打字。" }
+                    ]
+                },
+                {
+                    title: "火车上遇到奇葩",
+                    desc: "坐在你旁边的大哥开始剥蒜，整个车厢飘散着大蒜味。你...",
+                    options: [
+                    { text: "默默忍受", effect: { money: 0, san: -10, family: 0, weight: 0 }, result: "你忍了一路。精神受到重创，但至少没引发冲突。" },
+                    { text: "礼貌提醒", effect: { money: 0, san: 5, family: 0, weight: 0 }, result: "你小心翼翼地提醒对方。大哥不好意思地说'习惯了'，收起了蒜。" },
+                    { text: "果断换座", effect: { money: -50, san: 15, family: 0, weight: 0 }, result: "你给列车员塞了50块，换了座位。虽然花了钱，但逃离了蒜味地狱。" }
+                    ]
+                },
+                {
+                    title: "深夜到家",
+                    desc: "你凌晨两点才到家，发现家里还亮着灯。妈妈在沙发上等你睡着了...",
+                    options: [
+                    { text: "轻声叫醒", effect: { money: 0, san: 10, family: 20, weight: 0 }, result: "妈妈醒了，给你煮了碗面。你说'妈你不用等'，妈妈说'等你回家是我的习惯'。" },
+                    { text: "直接睡觉，明天再说", effect: { money: 0, san: 5, family: -5, weight: 0 }, result: "你直接回房睡了。第二天早上妈妈说'你回来都不知道叫我一声'。" },
+                    { text: "感动哭了", effect: { money: 0, san: -5, family: 25, weight: 0 }, result: "你看到妈妈等你，瞬间泪崩。妈妈醒了，说'傻孩子哭什么'。但你心里暖暖的。" }
+                    ]
                 }
             ],
             "腊月廿九": [
@@ -133,6 +352,78 @@
                     { text: "硬着头皮聊", effect: { money: 0, san: -8, family: 12, weight: 0 }, result: "你聊了两个小时家常，嘴皮子都磨破了。王大妈到处夸你'这孩子懂礼貌，就是不太会说话'。" },
                     { text: "假装接电话逃跑", effect: { money: 0, san: 8, family: -8, weight: 0 }, result: "你假装老板有急事找你。王大妈失望地走了，但你听到她嘀咕：'这孩子咋跟坐牢似的回来就忙着工作'。" },
                     { text: "用零食堵住她的嘴", effect: { money: -100, san: 8, family: 15, weight: 2 }, result: "你把路上买的零食送给王大妈。她乐得合不拢嘴：'哎哟这孩子真孝顺'。用100块买个清净，值！" }
+                    ]
+                },
+                {
+                    title: "房间被改成仓库",
+                    desc: "你回到家发现房间堆满了杂物。妈妈说'反正你一年就回来这一次，放着点东西怎么了'",
+                    options: [
+                    { text: "默默收拾", effect: { money: 0, san: -15, family: 10, weight: -2 }, result: "你花了两小时收拾房间。妈妈说'这孩子懂事了'，但你累得半死。" },
+                    { text: "和妈妈据理力争", effect: { money: 0, san: 5, family: -15, weight: 0 }, result: "你和妈妈大吵一架。最后妈妈妥协了，但三天没理你。" },
+                    { text: "忍了，住宾馆", effect: { money: -300, san: 10, family: -10, weight: 0 }, result: "你住进了镇上的宾馆。虽然花钱，但至少有自己的空间。" }
+                    ]
+                },
+                {
+                    title: "小时候的发小来约",
+                    desc: "刚到家，发小就来约你出来撸串。你在群里喊'过年啦！'立刻有人响应",
+                    options: [
+                    { text: "欣然前往", effect: { money: -200, san: 15, family: 5, weight: 2 }, result: "你们撸到凌晨三点。聊了聊当年的糗事，笑得肚子疼。妈妈半夜打电话催你回家。" },
+                    { text: "婉拒，说太累", effect: { money: 0, san: 5, family: -5, weight: 0 }, result: "你说太累想休息。发小说'那改天'，但你知道改天就是遥遥无期。" },
+                    { text: "带他们来家里", effect: { money: -100, san: 10, family: 15, weight: 1 }, result: "你买了零食招待他们。妈妈说'你朋友挺多啊'，脸上满是骄傲。" }
+                    ]
+                },
+                {
+                    title: "帮父母干农活",
+                    desc: "爸爸说：'明天要去地里收白菜，你来帮忙'。你已经十年没干过农活了",
+                    options: [
+                    { text: "积极响应", effect: { money: 0, san: -10, family: 20, weight: -5 }, result: "你干了半天活，累得腰酸背痛。但爸爸到处夸你'没忘本'。" },
+                    { text: "找借口推脱", effect: { money: 0, san: 5, family: -10, weight: 0 }, result: "你说要处理工作邮件。爸爸说'城里娃就是娇气'，但也没勉强你。" },
+                    { text: "花钱雇人", effect: { money: -200, san: 8, family: 10, weight: 0 }, result: "你花200雇了邻居帮忙。爸爸说'你这样不行啊'，但妈妈偷偷给你点赞。" }
+                    ]
+                },
+                {
+                    title: "家里的老电视机",
+                    desc: "客厅还是十年前的大屁股电视机，画面模糊还带雪花。你...",
+                    options: [
+                    { text: "马上买新的", effect: { money: -3000, san: 20, family: 30, weight: 0 }, result: "你买了台65寸智能电视。全村人都来你家看电视，爸妈倍儿有面子！" },
+                    { text: "算了，将就看", effect: { money: 0, san: -5, family: 5, weight: 0 }, result: "你忍了三天，发现其实也没那么难以接受。习惯真可怕。" },
+                    { text: "修一下", effect: { money: -100, san: 5, family: 10, weight: 0 }, result: "你花了100请师傅修电视。师傅说'这电视挺老的，能修好不错了'。" }
+                    ]
+                },
+                {
+                    title: "家里的WiFi密码",
+                    desc: "你想连WiFi，发现密码贴在冰箱上。但试了十遍都不对...",
+                    options: [
+                    { text: "问爸妈要密码", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "妈妈告诉你密码。你发现原来是贴错了，密码已经改了三年了。" },
+                    { text: "自己破解", effect: { money: 0, san: 10, family: 0, weight: 0 }, result: "你花了十分钟破解了WiFi。爸爸夸你'还是文化人厉害'。" },
+                    { text: "用流量", effect: { money: 0, san: -5, family: 0, weight: 0 }, result: "你用了三天流量。还好有无限流量套餐，不然早就破产了。" }
+                    ]
+                },
+                {
+                    title: "农村的旱厕噩梦",
+                    desc: "你想上厕所，发现家里还是传统的旱厕。冬天冷，味道还大...",
+                    options: [
+                    { text: "忍了，习惯就好", effect: { money: 0, san: -10, family: 5, weight: 0 }, result: "你咬牙坚持了三天。第四天发现，其实也没那么难接受。" },
+                    { text: "提议改造厕所", effect: { money: -2000, san: 15, family: 20, weight: 0 }, result: "你出钱装了个马桶。爸妈说'太浪费'，但用得很开心。" },
+                    { text: "去镇上上厕所", effect: { money: -50, san: 5, family: 0, weight: -2 }, result: "你每天骑车去镇上的肯德基上厕所。虽然麻烦，但至少有马桶。" }
+                    ]
+                },
+                {
+                    title: "被安排相亲",
+                    desc: "妈妈说：'隔壁村的姑娘很不错，明天你去见见'。你想拒绝但又不敢",
+                    options: [
+                    { text: "坚决不去", effect: { money: 0, san: 10, family: -20, weight: 0 }, result: "你和妈妈大吵一架。妈妈三天没理你，但至少没去相亲。" },
+                    { text: "敷衍了事", effect: { money: -50, san: -10, family: 5, weight: 0 }, result: "你去见了面，但全程沉默。对方说'你挺高冷的'，然后就没有然后了。" },
+                    { text: "认真对待", effect: { money: -100, san: 5, family: 10, weight: 0 }, result: "你请对方喝了奶茶。聊得还不错，加了微信。但你只是把她当朋友。" }
+                    ]
+                },
+                {
+                    title: "小时候的玩具",
+                    desc: "你在床底发现了小时候的玩具箱。里面有奥特曼、游戏机、漫画书...",
+                    options: [
+                    { text: "重温童年", effect: { money: 0, san: 20, family: 0, weight: 0 }, result: "你玩了一下午游戏机，感觉回到了童年。妈妈说'多大的人了还玩这个'，但你不在乎。" },
+                    { text: "送给孩子", effect: { money: 0, san: 5, family: 15, weight: 0 }, result: "你把玩具送给了表弟。表弟高兴坏了，到处夸你是最好的表哥/姐。" },
+                    { text: "扔了", effect: { money: 0, san: -5, family: -5, weight: 0 }, result: "你把旧玩具都扔了。妈妈说'怎么都扔了'，有点舍不得。" }
                     ]
                 }
             ],
@@ -163,6 +454,76 @@
                     { text: "象征性帮忙划水", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你洗了三个碗就摸鱼了。妈妈说：'算了，你也别添乱了'。你内心：这就是我想要的效果！" },
                     { text: "躺平看剧当咸鱼", effect: { money: 0, san: 10, family: -8, weight: 0 }, result: "你在客厅等吃。妈妈一边炒菜一边骂你懒。你内心：骂吧骂吧，我听不见，反正有肉吃就行。" }
                     ]
+                },
+                {
+                    title: "给父母发红包",
+                    desc: "妈妈说隔壁王大叔的儿子给父母发了5000块红包。你看着钱包陷入沉思...",
+                    options: [
+                    { text: "豪掷5000，当孝子", effect: { money: -5000, san: 20, family: 40, weight: 0 }, result: "妈妈感动得当场哭了，在家族群连发十条朋友圈炫耀。爸爸偷偷塞给你2000：'自己留着花'。血赚！" },
+                    { text: "发2000意思一下", effect: { money: -2000, san: 10, family: 25, weight: 0 }, result: "爸妈说'太多了太多了'但笑得合不拢嘴。妈妈把你拉黑的朋友圈又解禁了。" },
+                    { text: "发500，主打一个孝顺", effect: { money: -500, san: 5, family: 10, weight: 0 }, result: "妈妈说'你这孩子，留着自己花'。你内心：这就是我想要的效果，既表了孝心又没破产。" },
+                    { text: "一毛不拔，装傻", effect: { money: 0, san: -10, family: -15, weight: 0 }, result: "你假装没听到。妈妈叹气：'隔壁儿子多孝顺啊'。你内心：我也要吃饭啊！" }
+                    ]
+                },
+                {
+                    title: "放鞭炮大作战",
+                    desc: "院子里堆满了鞭炮和烟花。表弟拉你：'快放！这可是我们花500块买的！'",
+                    options: [
+                    { text: "积极参与，当个孩子王", effect: { money: 0, san: 15, family: 10, weight: -2 }, result: "你带着孩子们放了一下午鞭炮。虽然被吓得半死，但表弟到处夸你'最会玩的大哥哥'！" },
+                    { text: "花钱买最好的烟花", effect: { money: -800, san: 20, family: 15, weight: 0 }, result: "你买了最好的烟花，全村人都来看。爸妈很有面子：'这孩子大方！'你内心：用800块买来清静和面子，值！" },
+                    { text: "躲在屋里当胆小鬼", effect: { money: 0, san: -5, family: -5, weight: 0 }, result: "你躲在房间里。表弟们说你'胆小鬼'。妈妈说'都30岁的人了还怕鞭炮'。但你至少安全了。" },
+                    { text: "负责放鞭炮", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你负责点火，虽然被吓得不轻，但至少参与了。爸爸夸你'还像个孩子'。" }
+                    ]
+                },
+                {
+                    title: "祭祀祖先仪式",
+                    desc: "爸爸叫你去祠堂祭祖：'这可是大事，你要认真点'。你看着复杂的仪式陷入沉思...",
+                    options: [
+                    { text: "认真学习，当个乖孙", effect: { money: 0, san: -10, family: 25, weight: 0 }, result: "你跟着爸爸学了两个小时，虽然无聊，但爸爸很感动：'没忘本！'三叔公夸你'这孩子懂事'。" },
+                    { text: "敷衍了事", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你随便拜了拜。爸爸说'你这也太敷衍了'，但也没说什么。" },
+                    { text: "假装肚子疼逃避", effect: { money: 0, san: 10, family: -10, weight: 0 }, result: "你谎称肚子疼。爸爸一脸失望：'算了，你去休息吧'。你在房间刷了一下午手机。" },
+                    { text: "花钱请人代劳", effect: { money: -300, san: 8, family: 10, weight: 0 }, result: "你花了300请堂弟代劳。爸爸说'你这孩子，自己的事怎么能让别人做'，但也没多说什么。" }
+                    ]
+                },
+                {
+                    title: "穿新衣服被评头论足",
+                    desc: "你穿了件新买的羽绒服。大姨盯着看：'这衣服有点土啊，多少钱买的？'",
+                    options: [
+                    { text: "自信说：3000块！", effect: { money: 0, san: 15, family: 5, weight: 0 }, result: "大姨瞬间闭嘴：'哦哦哦，那挺好挺好'。你虽然撒了谎，但爽翻了！" },
+                    { text: "尴尬说：500块", effect: { money: 0, san: -10, family: 5, weight: 0 }, result: "大姨说'挺好的，挺实用的'。你内心：谢谢你的'实在'评价。" },
+                    { text: "立马去换衣服", effect: { money: 0, san: 5, family: 0, weight: 0 }, result: "你跑回房间换了一件旧衣服。妈妈说'怎么不穿新的'，你没说话。" },
+                    { text: "反击：大姨你的衣服也不怎么样", effect: { money: 0, san: 10, family: -15, weight: 0 }, result: "大姨脸色一变，半天没说话。妈妈踢了你一脚，但你爽翻了！" }
+                    ]
+                },
+                {
+                    title: "被拉去拍全家福",
+                    desc: "爸爸说：'难得全家都在，去拍个全家福吧！'你看着那个比公园还丑的照相背景陷入沉思...",
+                    options: [
+                    { text: "积极配合，当个演员", effect: { money: 0, san: -10, family: 20, weight: 0 }, result: "你拍了半小时，笑得脸都僵了。但爸爸很开心：'这照片要挂在客厅！'你内心：只要你们开心就好..." },
+                    { text: "假装接电话逃跑", effect: { money: 0, san: 10, family: -10, weight: 0 }, result: "你假装老板有急事。爸爸叹气：'算了，工作重要'。你在房间刷手机，听着他们拍照的声音。" },
+                    { text: "主动提议自拍", effect: { money: 0, san: 5, family: 15, weight: 0 }, result: "你拿手机自拍，虽然技术一般，但全家都夸你'有创意'。省了拍照钱，还收获了好评！" },
+                    { text: "花钱请专业摄影师", effect: { money: -800, san: 15, family: 20, weight: 0 }, result: "你花了800请专业摄影师。照片拍得很好，全家都很满意。爸爸说'这钱花得值！'" }
+                    ]
+                },
+                {
+                    title: "和邻居打麻将",
+                    desc: "隔壁李大爷三缺一，喊你过去：'来来来，小赌怡情！'你看着钱包陷入沉思...",
+                    options: [
+                    { text: "认真打，赢钱要紧", effect: { money: 500, san: 10, family: -5, weight: 0 }, result: "你大杀四方，赢了500！虽然李大爷脸色不好，但你爽翻了！" },
+                    { text: "配合演戏，故意输", effect: { money: -300, san: 5, family: 20, weight: 0 }, result: "你输了300。李大爷很高兴，偷偷塞给你两包好烟。妈妈夸你'会来事'。" },
+                    { text: "围观当军师", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "你在旁边看，偶尔指点。李大爷夸你'聪明'。你内心：这样既能参与又不用输钱，完美！" },
+                    { text: "假装不会打", effect: { money: 0, san: -5, family: 5, weight: 0 }, result: "你说不会打。李大爷说'现在的年轻人啊'，但也没勉强。你成功躲过一劫。" }
+                    ]
+                },
+                {
+                    title: "亲戚家的熊孩子",
+                    desc: "二舅家的孩子拿着你的手机玩游戏，还花掉了200块钱买道具。二舅说：'小孩子不懂事，算了吧'",
+                    options: [
+                    { text: "忍气吞声", effect: { money: -200, san: -15, family: 5, weight: 0 }, result: "你忍了。妈妈说'算了吧，毕竟是亲戚'。你内心：这是我辛苦赚的钱啊！" },
+                    { text: "当场发作", effect: { money: 0, san: 10, family: -20, weight: 0 }, result: "你和二舅吵了一架。孩子吓得哭了。妈妈拉着你回家：'你怎么这么不懂事！'" },
+                    { text: "要二舅赔偿", effect: { money: 200, san: 5, family: -10, weight: 0 }, result: "二舅不情愿地给了你200。全场尴尬。妈妈说'你这也太不给人面子了'。" },
+                    { text: "找爸妈要钱", effect: { money: 200, san: -5, family: 5, weight: 0 }, result: "爸妈给你补了200。爸爸批评了二舅一顿。二舅说'这孩子怎么这么计较'。" }
+                    ]
                 }
             ],
             "除夕夜": [
@@ -192,6 +553,96 @@
                     { text: "十二点就睡，真香", effect: { money: 0, san: 10, family: 5, weight: 0 }, result: "你实在撑不住，十二点就睡了。爸妈理解你：'现在的年轻人，工作压力大，理解理解'。" },
                     { text: "陪妈妈聊八卦", effect: { money: 0, san: -10, family: 25, weight: 0 }, result: "你和妈妈聊了一夜。她说了很多年轻时的故事，包括你爸当年的糗事。你内心：原来爸爸年轻时候也是个二货..." }
                     ]
+                },
+                {
+                    title: "跨年倒计时",
+                    desc: "11点59分，全家人围在电视机前，跟着主持人一起倒数：'十、九、八...'",
+                    options: [
+                    { text: "激情呐喊，气氛拉满", effect: { money: 0, san: 15, family: 10, weight: 0 }, result: "你喊得最响，还拉着表弟一起。气氛瞬间到位，大家都笑得很开心。你成了家族群里的'气氛组组长'！" },
+                    { text: "假装很激动，内心OS", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你跟着数数，其实心里在想：这都第几次了，每年都一样。但看到爸妈开心的样子，你也跟着笑了。" },
+                    { text: "在朋友圈发新年祝福", effect: { money: 0, san: 8, family: 5, weight: 0 }, result: "你秒发朋友圈，获赞50+。虽然很多人是复制粘贴的，但至少你是在零点发的，显得很用心。" },
+                    { text: "趁机给喜欢的人发消息", effect: { money: 0, san: 12, family: 0, weight: 0 }, result: "你鼓起勇气发了'新年快乐'。对方秒回：'你也是！'虽然没后续，但至少没被拒绝。" }
+                    ]
+                },
+                {
+                    title: "年夜饭后的剩菜处理",
+                    desc: "桌上还剩半桌菜，妈妈说：'倒了可惜，明天热热还能吃'。你看着堆积如山的剩菜...",
+                    options: [
+                    { text: "主动打包，明天我吃", effect: { money: 0, san: -8, family: 15, weight: 3 }, result: "你打包了三大盒剩菜。妈妈夸你懂事，但你接下来三天都在吃回锅菜，胖了3斤。" },
+                    { text: "提议送邻居", effect: { money: 0, san: 10, family: 12, weight: 0 }, result: "你把剩菜分给邻居。邻居很开心，妈妈夸你会来事。双赢！" },
+                    { text: "偷偷倒掉，假装不知道", effect: { money: 0, san: 5, family: -10, weight: 0 }, result: "你趁妈妈不注意倒了一半。妈妈发现后骂你败家，但你内心：这样能活得更久..." },
+                    { text: "号召大家分着打包", effect: { money: 0, san: 8, family: 15, weight: 1 }, result: "你让每个亲戚都带点。大家都很开心，妈妈夸你有领导力。你成了'剩菜处理大师'。" }
+                    ]
+                },
+                {
+                    title: "被拉去广场舞",
+                    desc: "村口广场突然响起《最炫民族风》，三姑婆拉着你去跳舞：'年轻人要锻炼身体！'",
+                    options: [
+                    { text: "全情投入，嗨翻全场", effect: { money: 0, san: 18, family: 12, weight: -3 }, result: "你跳得比大妈们还嗨，成了广场舞C位。三姑婆把你介绍给所有人：'这是我侄子/女，大城市来的！'" },
+                    { text: "假装腿疼找借口", effect: { money: 0, san: 5, family: -5, weight: 0 }, result: "你捂着腿说：'最近工作太累，腰不好'。三姑婆失望地走了，但你成功逃脱。" },
+                    { text: "在旁边录像发抖音", effect: { money: 0, san: 12, family: 10, weight: 0 }, result: "你拍了个视频，获赞500+。三姑婆看到了很开心，说：'把我拍得真好看！'你成了家族御用摄影师。" },
+                    { text: "用钱请人代跳", effect: { money: -100, san: 10, family: 8, weight: 0 }, result: "你塞100块给邻居小孩：'你去陪姑婆跳'。问题解决了，虽然花了钱，但自由无价！" }
+                    ]
+                },
+                {
+                    title: "和表弟打游戏到深夜",
+                    desc: "表弟偷偷拉你：'哥/姐，带我打王者！我冲王者！'你看了一眼手机，已经11点了",
+                    options: [
+                    { text: "通宵带飞，当大哥", effect: { money: 0, san: 10, family: 8, weight: -2 }, result: "你们打到凌晨三点，表弟从白银升到了黄金。他到处夸你：'我哥/姐最厉害！'你成就感满满。" },
+                    { text: "打两把就撤，保存体力", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你打了两把就说困了。表弟有点失望，但也没说什么。你成功保住了睡眠。" },
+                    { text: "假装不会，让他教我", effect: { money: 0, san: 12, family: 15, weight: -1 }, result: "表弟兴奋地教你，获得巨大成就感。你其实很菜，但表弟觉得你'虚心好学'。" },
+                    { text: "忽悠他去看烟花", effect: { money: 0, san: 8, family: 5, weight: 0 }, result: "你说：'外面有烟花！'表弟跑出去了。你趁机躲进被窝，逃过一劫。" }
+                    ]
+                },
+                {
+                    title: "给朋友发拜年短信",
+                    desc: "你打开通讯录，发现500个联系人。妈妈说：'要给每个重要的人都发祝福'",
+                    options: [
+                    { text: "群发祝福，效率至上", effect: { money: 0, san: -10, family: 5, weight: 0 }, result: "你群发了'新年快乐，恭喜发财'。10个人回复，20个人把你屏蔽了。妈妈说：'太敷衍了！'" },
+                    { text: "精心编写，逐一发送", effect: { money: 0, san: -20, family: 15, weight: -1 }, result: "你花了三小时给50个人写了个性化祝福。虽然累，但收到了很多真心回复。妈妈夸你用心。" },
+                    { text: "朋友圈统一回复", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你发了个朋友圈配文：'祝大家新年快乐！'30个人点赞，你也算完成任务了。" },
+                    { text: "发红包代替祝福", effect: { money: -500, san: 15, family: 20, weight: 0 }, result: "你给10个好朋友发了50元红包。回复率100%，都说你'大气！'500块买来好人缘，值！" }
+                    ]
+                },
+                {
+                    title: "看烟花",
+                    desc: "村口开始放烟花了，五彩斑斓的烟花照亮夜空。表弟拉你：'快去看！'",
+                    options: [
+                    { text: "冲到最前面", effect: { money: 0, san: 15, family: 5, weight: 0 }, result: "你看得热血沸腾，还拍了20个小视频。虽然耳朵被震得嗡嗡响，但值了！" },
+                    { text: "在家门口远远看", effect: { money: 0, san: 8, family: 8, weight: 0 }, result: "你站在院子里看。虽然没那么震撼，但至少人少，还陪着爸妈聊天。" },
+                    { text: "自己买烟花放", effect: { money: -500, san: 20, family: 15, weight: 0 }, result: "你花了500买了一大堆烟花。全村人都来看，你成了焦点，爸爸倍儿有面子：'我儿子大方！'" },
+                    { text: "在抖音看别人放", effect: { money: 0, san: 5, family: 0, weight: 0 }, result: "你躺在被窝刷抖音，看别人放烟花。虽然有点out，但至少不用挨冻。" }
+                    ]
+                },
+                {
+                    title: "凌晨吃饺子",
+                    desc: "零点一到，妈妈端出热腾腾的饺子：'快来吃饺子！寓意团圆！'",
+                    options: [
+                    { text: "狂吃二十个", effect: { money: 0, san: 5, family: 10, weight: 4 }, result: "你吃了20个，撑得走不动路。妈妈笑得合不拢嘴：'能吃是福！'但你胖了4斤..." },
+                    { text: "象征性吃三个", effect: { money: 0, san: 8, family: 5, weight: 1 }, result: "你吃了三个说：'饱了'。妈妈说：'怎么吃这么少'，但也没勉强你。" },
+                    { text: "帮大家盛饺子", effect: { money: 0, san: 5, family: 20, weight: 1 }, result: "你忙前忙后给大家盛饺子。奶奶夸你：'这孩子真懂事！'虽然你只吃了两个，但收获了满满亲情。" },
+                    { text: "偷吃到硬币，当幸运儿", effect: { money: 100, san: 15, family: 15, weight: 2 }, result: "你吃到了包着硬币的饺子！全家都说你是今年的幸运儿。奶奶偷偷塞给你100块钱。" }
+                    ]
+                },
+                {
+                    title: "被亲戚拉着聊天到深夜",
+                    desc: "二姨拉着你在角落聊天：'说说，你在大城市工作怎么样？有没有对象？'",
+                    options: [
+                    { text: "认真回答，掏心掏肺", effect: { money: 0, san: -15, family: 20, weight: 0 }, result: "你聊了两个小时，从工作聊到人生。二姨感动得哭了，到处夸你孝顺。你累得半死，但收获了亲戚好感。" },
+                    { text: "打太极，糊弄过去", effect: { money: 0, san: 10, family: 5, weight: 0 }, result: "你用'还行''还可以''都挺好'回答了所有问题。二姨觉得你没诚意，但至少没暴露隐私。" },
+                    { text: "假装接电话逃跑", effect: { money: 0, san: 12, family: -8, weight: 0 }, result: "你假装老板打电话，二姨一脸失望：'现在的年轻人啊，比我们还忙'。但你成功脱身！" },
+                    { text: "反客为主，问她家孩子", effect: { money: 0, san: 8, family: 15, weight: 0 }, result: "你聊起她家孩子。二姨兴奋地讲了半小时，完全忘了问你。你成功转移了话题！" }
+                    ]
+                },
+                {
+                    title: "和妈妈熬夜包饺子",
+                    desc: "妈妈说：'明天要包饺子，你来帮忙！'虽然你已经困得眼睛都睁不开了",
+                    options: [
+                    { text: "积极帮忙，当个好孩子", effect: { money: 0, san: -12, family: 25, weight: -1 }, result: "你包了一晚上饺子，虽然包得很丑，但妈妈很开心：'这是我吃过最好吃的饺子！'你累但值得。" },
+                    { text: "边包边听妈妈讲往事", effect: { money: 0, san: -5, family: 30, weight: 0 }, result: "你包着饺子，妈妈讲了很多年轻时的事。你发现原来妈妈也有很多故事，你更了解她了。" },
+                    { text: "包几个就溜", effect: { money: 0, san: 8, family: 5, weight: 0 }, result: "你包了五个就说困了。妈妈说：'算了算了，去睡吧'。你成功逃脱，但有点愧疚。" },
+                    { text: "包一个特别丑的当彩蛋", effect: { money: 0, san: 15, family: 12, weight: 0 }, result: "你包了个奇形怪状的饺子。第二天爸爸吃到了，全家笑翻。你成了'包饺子的艺术家'。" }
+                    ]
                 }
             ],
             "大年初一": [
@@ -220,6 +671,96 @@
                     { text: "主动敬酒当社牛", effect: { money: 0, san: -10, family: 15, weight: 3 }, result: "你挨桌敬酒，喝得微醺。大伯拍着肩膀夸你：'这孩子能喝！以后有出息！'你内心：我只是想活着..." },
                     { text: "找个角落埋头苦吃", effect: { money: 0, san: 10, family: 0, weight: 5 }, result: "你默默吃了三盘菜。虽然被亲戚们说不合群，但美食当前谁管他们？你吃得很开心！" },
                     { text: "躲厨房当洗碗工", effect: { money: 0, san: 5, family: 20, weight: -2 }, result: "你在厨房帮忙端菜。大娘夸你勤快，偷偷给你塞了个大鸡腿。你内心：还是厨房安全，没有催婚..." }
+                    ]
+                },
+                {
+                    title: "穿新衣服被问价格",
+                    desc: "你穿了件新买的羽绒服。二姨盯着看：'这衣服挺好看的，多少钱买的？我看有没有你三姑婆家那件贵'",
+                    options: [
+                    { text: "凡尔赛：3000块，打折买的", effect: { money: 0, san: 15, family: -5, weight: 0 }, result: "二姨惊呼：'哎呀你这孩子太浪费了！'但转头就跟别人夸你会买。你享受了短暂的虚荣感。" },
+                    { text: "谦虚说：500块，性价比很高", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "二姨点头：'会过日子！'妈妈在旁边笑得很开心。你虽然有点不甘心，但至少没被说浪费。" },
+                    { text: "转移话题：三姑婆那件更好看", effect: { money: 0, san: 10, family: 5, weight: 0 }, result: "你高情商转移话题。二姨被你忽悠瘸了，开始讨论三姑婆的衣服。你成功避开了价格问题！" }
+                    ]
+                },
+                {
+                    title: "收红包 vs 发红包",
+                    desc: "奶奶给你塞了个大红包，刚想开心，妈妈说：'你都工作了，应该给侄子侄女发红包'",
+                    options: [
+                    { text: "收下奶奶的，装傻不发", effect: { money: 500, san: 10, family: -10, weight: 0 }, result: "你开心地收了奶奶的500块，假装没听见妈妈的话。表弟们说你'小气鬼'，但你钱包鼓了！" },
+                    { text: "收1000发600，还能赚400", effect: { money: 400, san: 5, family: 15, weight: 0 }, result: "你收了奶奶的1000，给孩子们发了600。妈妈夸你会做人，你还赚了400，双赢！" },
+                    { text: "收多少发多少，主打孝顺", effect: { money: 0, san: -5, family: 25, weight: 0 }, result: "你把收到的钱全发给孩子们。妈妈感动得哭了，在家族群夸你是'最孝顺的孩子'。你钱包空了，但人设立住了！" }
+                    ]
+                },
+                {
+                    title: "被拉着拍抖音视频",
+                    desc: "表妹举着手机冲过来：'表哥/姐，我们一起拍个抖音拜年视频吧！要跳科目三！'",
+                    options: [
+                    { text: "激情开跳，放飞自我", effect: { money: 0, san: 20, family: 5, weight: -2 }, result: "你在镜头前跳起了科目三，虽然动作不标准，但表情包十足！视频获赞500，你成了家族里的'抖音达人'！" },
+                    { text: "礼貌拒绝，保持高冷", effect: { money: 0, san: -5, family: -5, weight: 0 }, result: "表妹说'真没劲'。但至少你没在互联网上社死，保持了神秘形象。" },
+                    { text: "负责拍摄当导演", effect: { money: 0, san: 10, family: 10, weight: 0 }, result: "你拿起手机指挥拍摄。表妹夸你有镜头感，你成功逃避了跳舞，还收获了好评！" }
+                    ]
+                },
+                {
+                    title: "朋友圈晒年夜饭",
+                    desc: "妈妈拍了一桌子菜，说：'快发朋友圈，让大家看看我们家的年夜饭！'你看着那盘看起来不太上相的红烧肉...",
+                    options: [
+                    { text: "精心修图半小时再发", effect: { money: 0, san: -10, family: 15, weight: 0 }, result: "你用美图秀秀修了半小时，红烧肉看起来像米其林。朋友圈获赞100+，妈妈倍儿有面子！" },
+                    { text: "原图直出，主打真实", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你直接发了原图。有人评论'真丰盛'，也有人说'看着一般'。妈妈说你'不会拍照'。" },
+                    { text: "假装没看到，偷偷划水", effect: { money: 0, san: 10, family: -10, weight: 0 }, result: "你假装没听见。妈妈自己发了，还说'现在的年轻人啊'。你成功躲过一劫，但被妈妈嫌弃了。" }
+                    ]
+                },
+                {
+                    title: "初一不能扫地的习俗",
+                    desc: "妈妈说：'大年初一不能扫地，会把财气扫走！'你看着满地的瓜子壳和鞭炮纸...",
+                    options: [
+                    { text: "严格遵守习俗", effect: { money: 0, san: -5, family: 15, weight: 0 }, result: "你忍了一整天没扫地。妈妈夸你'懂规矩'。虽然家里脏得像猪圈，但至少财神爷不会跑。" },
+                    { text: "偷偷扫到自己房间", effect: { money: 0, san: 10, family: -5, weight: 0 }, result: "你趁妈妈不注意，把垃圾扫到自己房间。虽然房间成了垃圾场，但客厅干净了。" },
+                    { text: "花钱请表弟扫地", effect: { money: -100, san: 15, family: 5, weight: 0 }, result: "你给表弟发了100块红包，让他去扫地。表弟很开心，妈妈也没说什么。钞能力真好用！" }
+                    ]
+                },
+                {
+                    title: "被拉着视频通话拜年",
+                    desc: "远在国外的表哥打来视频电话。妈妈说：'快！快来拜年！要说吉祥话！'",
+                    options: [
+                    { text: "激情表演，才艺展示", effect: { money: 0, san: -10, family: 20, weight: -1 }, result: "你在视频前又唱又跳，表哥笑得合不拢嘴。妈妈说'这孩子真有活力'。你累得半死。" },
+                    { text: "礼貌拜年，保持体面", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "你说了几句拜年话。表哥夸你长大了，妈妈也满意。你成功完成了任务。" },
+                    { text: "假装信号不好，提前撤退", effect: { money: 0, san: 15, family: -5, weight: 0 }, result: "你假装信号不好，挂了视频。妈妈骂你'不靠谱'，但你成功躲过了社死现场。" }
+                    ]
+                },
+                {
+                    title: "给领导发拜年短信",
+                    desc: "大年初一，你看着手机里的领导号码陷入沉思。发吧怕尴尬，不发吧怕被穿小鞋...",
+                    options: [
+                    { text: "精心撰写500字小作文", effect: { money: 0, san: -15, family: 0, weight: 0 }, result: "你写了500字的拜年短信，文采斐然。领导回复'收到'。你内心：早知道就复制粘贴了..." },
+                    { text: "复制粘贴群发", effect: { money: 0, san: 5, family: 0, weight: 0 }, result: "你复制了一条通用祝福。领导也回了一条通用祝福。大家都懂，这是成年人的默契。" },
+                    { text: "装死，假装没发", effect: { money: 0, san: 10, family: 0, weight: 0 }, result: "你决定不发。反正大年初一领导也不一定看手机。你成功躲过了内卷！" }
+                    ]
+                },
+                {
+                    title: "和发小聚会",
+                    desc: "小时候的玩小约你出来撸串。你们已经三年没见了，你说：'还是当年那帮人'",
+                    options: [
+                    { text: "欣然前往，回忆青春", effect: { money: -200, san: 20, family: 5, weight: 3 }, result: "你们撸到凌晨，聊了聊当年的糗事和现在的工作。发现大家都是社畜，心里平衡多了！" },
+                    { text: "婉拒，说家里有事", effect: { money: 0, san: -5, family: 0, weight: 0 }, result: "你在家躺了一晚上。第二天听说他们玩得很开心，你有点后悔。" },
+                    { text: "带他们来家里", effect: { money: -100, san: 15, family: 15, weight: 2 }, result: "你买了零食招待发小。妈妈说'你朋友挺多啊'，脸上满是骄傲。一举两得！" }
+                    ]
+                },
+                {
+                    title: "初一不能洗澡的习俗",
+                    desc: "奶奶说：'大年初一不能洗澡，会洗掉财气！'你昨天吃了顿火锅，浑身都是火锅味...",
+                    options: [
+                    { text: "忍着，保持原味", effect: { money: 0, san: -15, family: 15, weight: 0 }, result: "你忍了一整天。亲戚们离你三米远，但你守住了财气！奶奶夸你听话。" },
+                    { text: "偷偷洗澡，不被发现", effect: { money: 0, san: 15, family: -5, weight: 0 }, result: "你趁大家睡觉偷偷洗了澡。虽然有点对不起习俗，但你终于不是火锅味了！" },
+                    { text: "只用湿毛巾擦一擦", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "你用湿毛巾擦了擦。奶奶没发现，你也没那么臭了。这是成年人的妥协。" }
+                    ]
+                },
+                {
+                    title: "被拉着去寺庙烧香",
+                    desc: "大伯说：'初一要去寺庙烧香，保佑明年发财！'你看着外面零下五度的天气...",
+                    options: [
+                    { text: "积极前往，当个孝子", effect: { money: -200, san: -10, family: 25, weight: -2 }, result: "你捐了200香火钱，跪了半小时。腿都麻了，但大伯夸你'有诚心'。也许财神爷会保佑你吧..." },
+                    { text: "假装睡过头", effect: { money: 0, san: 5, family: -10, weight: 0 }, result: "你睡到中午。大伯说你'没诚意'，但你暖和又舒服。钞能力买不来的幸福感！" },
+                    { text: "让爸妈代烧，发红包", effect: { money: -500, san: 10, family: 20, weight: 0 }, result: "你给爸妈500块让他们帮忙烧香。爸妈很高兴，香火钱还多出了300。双赢！" }
                     ]
                 }
             ],
@@ -400,22 +941,34 @@
         };
 
         const RANDOM_EVENTS = [
-            { text: "二姑把你P过的照片发到了家族群", change: { san: -8 } },
-            { text: "抢到了老板发的拼手气红包！", change: { money: 400, san: 10 } },
-            { text: "半夜饿了，偷吃了两块年糕", change: { weight: 2, san: 5 } },
-            { text: "隔壁小孩放鞭炮炸到了你的窗户", change: { san: -12, money: 100 } },
-            { text: "奶奶偷偷塞给你500块压岁钱", change: { family: 10, money: 500 } },
-            { text: "被拉去帮三舅家贴春联，贴反了被笑", change: { san: -5, family: 8 } },
-            { text: "表弟借你的手机玩游戏，买皮肤花了200", change: { money: -200, family: -5 } },
-            { text: "参加麻将局意外赢了800块", change: { money: 800, family: -5 } },
-            { text: "五姑婆夸你'长胖了就是好看'", change: { weight: 3, san: 5, family: 5 } },
-            { text: "半夜被鞭炮吵醒，但白天补觉很爽", change: { san: 8 } },
-            { text: "妈妈让你给所有亲戚发拜年短信", change: { san: -5, family: 15 } },
-            { text: "抢到堂姐发的超大红包600", change: { money: 600, san: 12 } },
-            { text: "被拉去广场舞，意外跳得挺开心", change: { san: 10, weight: -2 } },
-            { text: "帮妈妈做饭，获得夸奖", change: { san: 8, family: 10 } },
-            { text: "在家族群发红包，收获一堆谢谢", change: { money: -300, family: 20, san: 10 } },
-            { text: "被邻居夸'这孩子真有礼貌'", change: { san: 8, family: 5 } }
+            // 小幅好运事件（保持新鲜感但不主导）
+            { text: "🔥 抢到老板发的200元开工红包！", change: { money: 200, san: 8 }, type: "buff" },
+            { text: "💰 奶奶偷偷塞给你300块压岁钱", change: { family: 10, money: 300 }, type: "buff" },
+            { text: "🎊 麻将运气不错，赢了300元", change: { money: 300, family: -5, san: 10 }, type: "buff" },
+            { text: "✨ 被七大姑八大姨夸赞'有出息'", change: { san: 12, family: 10 }, type: "buff" },
+            { text: "🍀 发的小视频被点赞100+", change: { san: 8, money: 100 }, type: "buff" },
+            { text: "🎁 隔居阿姨送来自家做的零食", change: { san: 5, weight: 2, family: 5 }, type: "buff" },
+
+            // 小幅厄运事件（增加挑战但不过分）
+            { text: "💀 被亲戚拉去相亲，尴尬半小时", change: { san: -12, family: -5 }, type: "debuff" },
+            { text: "🔥 表弟借你手机玩游戏，花掉200元", change: { money: -200, family: -8 }, type: "debuff" },
+            { text: "😱 被催婚催得头疼", change: { san: -15, family: -5 }, type: "debuff" },
+            { text: "💣 麻将输了300元", change: { money: -300, san: -8, family: -5 }, type: "debuff" },
+            { text: "🌧️ 被妈妈数落'不务正业'", change: { family: -10, san: -8 }, type: "debuff" },
+            { text: "📱 手机不小心摔碎，修手机花200", change: { money: -200, san: -10 }, type: "debuff" },
+
+            // 中性事件
+            { text: "半夜饿了，偷吃了两块年糕", change: { weight: 2, san: 3 } },
+            { text: "隔壁小孩放鞭炮炸到了你的窗户", change: { san: -5, money: -50 } },
+            { text: "被拉去帮三舅家贴春联，贴反了被笑", change: { san: -5, family: 3 } },
+            { text: "五姑婆夸你'长胖了就是好看'", change: { weight: 3, san: 3, family: 3 } },
+            { text: "半夜被鞭炮吵醒，白天补觉很爽", change: { san: 8, weight: -2 } },
+            { text: "妈妈让你给所有亲戚发拜年短信", change: { san: -8, family: 10 } },
+            { text: "被拉去广场舞，意外跳得挺开心", change: { san: 5, weight: -2, money: -50 } },
+            { text: "帮妈妈做饭，获得夸奖", change: { san: 3, family: 8 } },
+            { text: "被邻居夸'这孩子真有礼貌'", change: { san: 3, family: 3 } },
+            { text: "抢到堂姐发的100红包", change: { money: 100, san: 5 } },
+            { text: "在家族群发红包，收获一堆谢谢", change: { money: -100, family: 10, san: 5 } }
         ];
 
         // --- 核心组件 ---
@@ -451,6 +1004,10 @@
             const [storyEvents, setStoryEvents] = useState([]);
             const logEndRef = useRef(null);
 
+            // 突发事件弹窗状态
+            const [randomEvent, setRandomEvent] = useState(null);
+            const [showRandomEvent, setShowRandomEvent] = useState(false);
+
             // 初始化游戏，每天随机选择一个事件
             const startGame = () => {
                 setStats(INITIAL_STATS);
@@ -481,11 +1038,11 @@
             }, [log, showResult]);
 
             const checkEndingCondition = (currentStats) => {
-                // 4种即死坏结局
-                if (currentStats.san <= 0) return ENDINGS.INSANE;
-                if (currentStats.money <= 0) return ENDINGS.BROKE;
-                if (currentStats.family <= 0) return ENDINGS.DISOWNED;
-                if (currentStats.weight >= 170) return ENDINGS.FAT;
+                // 4种即死坏结局 - 返回类型字符串
+                if (currentStats.san <= 0) return "INSANE";
+                if (currentStats.money <= 0) return "BROKE";
+                if (currentStats.family <= 0) return "DISOWNED";
+                if (currentStats.weight >= 170) return "FAT";
                 return null;
             };
 
@@ -515,10 +1072,20 @@
                 setLastResultText({ text: option.result, changes: changesLog.join(', ') });
                 setShowResult(true);
 
-                if (!checkEndingCondition(newStats) && Math.random() > 0.5) {
+                // 40%概率触发随机事件（降低概率，让用户选择主导）
+                if (!checkEndingCondition(newStats) && Math.random() > 0.6) {
                     const randomEvt = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
                     setTimeout(() => {
-                        setLog(prev => [...prev, `[突发事件] ${randomEvt.text}`]);
+                        // 显示弹窗
+                        setRandomEvent(randomEvt);
+                        setShowRandomEvent(true);
+
+                        // 同时也记录到日志
+                        const eventPrefix = randomEvt.type === 'buff' ? '✨[好运]' :
+                                          randomEvt.type === 'debuff' ? '💀[厄运]' : '[事件]';
+                        setLog(prev => [...prev, `${eventPrefix} ${randomEvt.text}`]);
+
+                        // 应用数值变化
                         setStats(curr => {
                             if (checkEndingCondition(curr)) return curr;
                             const s = { ...curr };
@@ -528,14 +1095,21 @@
                             if(randomEvt.change.weight) s.weight += randomEvt.change.weight;
                             return s;
                         });
+
+                        // 3秒后自动关闭弹窗
+                        setTimeout(() => {
+                            setShowRandomEvent(false);
+                            setRandomEvent(null);
+                        }, 3500);
                     }, 800);
                 }
             };
 
             const handleContinue = () => {
-                const badEnding = checkEndingCondition(stats);
-                if (badEnding) {
-                    triggerEnding(badEnding);
+                const badEndingType = checkEndingCondition(stats);
+                if (badEndingType) {
+                    const randomEnding = getRandomEnding(badEndingType);
+                    triggerEnding(randomEnding);
                     return;
                 }
 
@@ -560,57 +1134,64 @@
 
                     if (isBalanced) {
                         // 六边形战士：完美平衡
-                        triggerEnding(ENDINGS.BALANCED);
+                        const randomEnding = getRandomEnding("BALANCED");
+                        triggerEnding(randomEnding);
                         return;
                     }
 
                     // 根据最高属性决定主结局类型
                     if (moneyScore === maxScore && moneyScore >= 60) {
                         // 金钱系结局
+                        let endingType;
                         if (familyScore <= 20) {
-                            triggerEnding(ENDINGS.LONELY_RICH); // 金光闪闪的孤儿
+                            endingType = "LONELY_RICH"; // 金光闪闪的孤儿
                         } else if (sanScore <= 30) {
-                            triggerEnding(ENDINGS.RICH_SAD); // 富丧比
+                            endingType = "RICH_SAD"; // 富丧比
                         } else if (moneyScore >= 85) {
-                            triggerEnding(ENDINGS.GAMBLER); // 赌神附体
+                            endingType = "GAMBLER"; // 赌神附体
                         } else {
-                            triggerEnding(ENDINGS.TYCOON); // 春节首富
+                            endingType = "TYCOON"; // 春节首富
                         }
+                        const randomEnding = getRandomEnding(endingType);
+                        triggerEnding(randomEnding);
                         return;
                     }
 
                     if (familyScore === maxScore && familyScore >= 60) {
                         // 亲情系结局
+                        let endingType;
                         if (moneyScore >= 50) {
-                            triggerEnding(ENDINGS.SOCIAL_KING); // 社交牛逼症
+                            endingType = "SOCIAL_KING"; // 社交牛逼症
                         } else if (moneyScore <= 20) {
-                            triggerEnding(ENDINGS.SLAVE); // 打工人永不屈服
+                            endingType = "SLAVE"; // 打工人永不屈服
                         } else if (familyScore >= 85) {
-                            triggerEnding(ENDINGS.MUMMY); // 家族吉祥物
+                            endingType = "MUMMY"; // 家族吉祥物
                         } else {
-                            triggerEnding(ENDINGS.SOCIAL_KING); // 社交牛逼症（默认）
+                            endingType = "SOCIAL_KING"; // 社交牛逼症（默认）
                         }
+                        const randomEnding = getRandomEnding(endingType);
+                        triggerEnding(randomEnding);
                         return;
                     }
 
                     if (sanScore === maxScore && sanScore >= 60) {
                         // 精神系结局
-                        if (sanScore >= 85) {
-                            triggerEnding(ENDINGS.NERD); // 悟道飞升
-                        } else {
-                            triggerEnding(ENDINGS.SURVIVOR); // 平平无奇的胜利
-                        }
+                        const endingType = sanScore >= 85 ? "NERD" : "SURVIVOR";
+                        const randomEnding = getRandomEnding(endingType);
+                        triggerEnding(randomEnding);
                         return;
                     }
 
                     if (weightScore === maxScore && weightScore >= 60) {
                         // 体重系结局
-                        triggerEnding(ENDINGS.FOODIE); // 干饭人总冠军
+                        const randomEnding = getRandomEnding("FOODIE");
+                        triggerEnding(randomEnding);
                         return;
                     }
 
                     // 默认结局：平平无奇的胜利
-                    triggerEnding(ENDINGS.SURVIVOR);
+                    const randomEnding = getRandomEnding("SURVIVOR");
+                    triggerEnding(randomEnding);
                     return;
                 }
 
@@ -665,6 +1246,59 @@
                                 <ProgressBar value={stats.weight} max={170} color="bg-orange-500" icon={Scale} label="体重(斤)" />
                             </div>
                         </div>
+
+                        {/* 突发事件弹窗 - 浮动在中间，不遮挡选项 */}
+                        {showRandomEvent && randomEvent && (
+                            <div className={`
+                                absolute left-4 right-4 top-1/3 z-50 rounded-xl p-3 sm:p-4 shadow-2xl border-2
+                                animate-drop-in
+                                ${randomEvent.type === 'buff'
+                                    ? 'bg-gradient-to-r from-yellow-500/95 to-amber-600/95 border-yellow-300'
+                                    : randomEvent.type === 'debuff'
+                                    ? 'bg-gradient-to-r from-red-600/95 to-rose-700/95 border-red-400 animate-shake'
+                                    : 'bg-gradient-to-r from-blue-500/95 to-indigo-600/95 border-blue-300'}
+                                text-white backdrop-blur-sm
+                            `}>
+                                <div className="flex items-start gap-2 sm:gap-3">
+                                    <div className="text-2xl sm:text-3xl shrink-0">
+                                        {randomEvent.type === 'buff' ? '🎉' :
+                                         randomEvent.type === 'debuff' ? '💀' : '⚡'}
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="text-xs font-bold opacity-90 mb-1">
+                                            {randomEvent.type === 'buff' ? '✨ 天降好运！' :
+                                             randomEvent.type === 'debuff' ? '💀 突发厄运！' : '⚡ 突发事件'}
+                                        </div>
+                                        <div className="text-sm sm:text-base font-bold leading-tight mb-2">
+                                            {randomEvent.text}
+                                        </div>
+                                        {/* 显示数值变化 */}
+                                        <div className="text-xs font-mono space-y-0.5 bg-black/20 rounded p-2">
+                                            {randomEvent.change.san && (
+                                                <div className={randomEvent.change.san > 0 ? 'text-green-200' : 'text-red-200'}>
+                                                    🧠 精神 {randomEvent.change.san > 0 ? '+' : ''}{randomEvent.change.san}
+                                                </div>
+                                            )}
+                                            {randomEvent.change.money && (
+                                                <div className={randomEvent.change.money > 0 ? 'text-green-200' : 'text-red-200'}>
+                                                    💰 余额 {randomEvent.change.money > 0 ? '+' : ''}{randomEvent.change.money}
+                                                </div>
+                                            )}
+                                            {randomEvent.change.family && (
+                                                <div className={randomEvent.change.family > 0 ? 'text-green-200' : 'text-red-200'}>
+                                                    ❤️ 亲情 {randomEvent.change.family > 0 ? '+' : ''}{randomEvent.change.family}
+                                                </div>
+                                            )}
+                                            {randomEvent.change.weight && (
+                                                <div className={randomEvent.change.weight > 0 ? 'text-green-200' : 'text-red-200'}>
+                                                    ⚖️ 体重 {randomEvent.change.weight > 0 ? '+' : ''}{randomEvent.change.weight}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         {/* --- 游戏主区域 --- */}
                         <div className="flex-1 overflow-y-auto p-2 sm:p-4 bg-gray-950 relative scrollbar-hide">
@@ -743,12 +1377,12 @@
                                     {gameState === 'ENDING' && (
                                         <div className="bg-gray-800 border-2 border-red-500/50 rounded-xl p-4 sm:p-6 text-center shadow-2xl animate-scale-in">
                                             <div className="mb-3 sm:mb-4 flex justify-center">
-                                                {currentEvent.title.includes('大师') ?
+                                                {currentEvent.title.includes('大师') || currentEvent.title.includes('完美') || currentEvent.title.includes('胜利') || currentEvent.title.includes('生存') ?
                                                 <Trophy size={48} className="text-yellow-400 animate-bounce" /> :
                                                 <AlertTriangle size={48} className="text-red-500 animate-pulse" />
                                                 }
                                             </div>
-                                            <h2 className={`text-xl sm:text-2xl font-bold mb-2 ${currentEvent.color || 'text-white'}`}>
+                                            <h2 className="text-xl sm:text-2xl font-bold mb-2 text-white">
                                                 {currentEvent.title}
                                             </h2>
                                             <div className="bg-black/20 p-3 sm:p-4 rounded-lg mb-4 sm:mb-6 text-xs sm:text-sm text-gray-300 border border-white/5 leading-relaxed">
