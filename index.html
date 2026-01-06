@@ -83,27 +83,27 @@
                     title: "春运大作战",
                     desc: "12306开售即秒空，你盯着灰色的'候补'按钮陷入沉思。黄牛发来消息：'兄弟，要票吗？'",
                     options: [
-                    { text: "含泪加钱找黄牛", effect: { money: -400, san: 15 }, result: "花了冤枉钱，但至少坐着舒服。旁边大叔外放抖音刷了一路，你学会了三首DJ神曲。" },
-                    { text: "硬座硬抗，当特种兵", effect: { san: -20, money: 0 }, result: "你的腰仿佛断了，精神状态微妙。但你在硬座上认识了五个老乡，加了个'相亲互助群'。" },
-                    { text: "拼老乡黑车，省一半", effect: { money: -200, weight: -3, family: 5 }, result: "司机是你二舅的邻居，一路聊得很投机。到家后二舅说：'这孩子会来事儿！'" }
+                    { text: "含泪加钱找黄牛", effect: { money: -400, san: 10, family: 0, weight: -2 }, result: "花了冤枉钱，但至少坐着舒服。旁边大叔外放抖音刷了一路，你学会了三首DJ神曲。" },
+                    { text: "硬座硬抗，当特种兵", effect: { money: -100, san: -15, family: 5, weight: -3 }, result: "你的腰仿佛断了，精神状态微妙。但你在硬座上认识了五个老乡，加了个'相亲互助群'。" },
+                    { text: "拼老乡黑车，省一半", effect: { money: -200, san: 5, family: 10, weight: -1 }, result: "司机是你二舅的邻居，一路聊得很投机。到家后二舅说：'这孩子会来事儿！'" }
                     ]
                 },
                 {
                     title: "抢票玄学现场",
                     desc: "你在小红书上看到各种抢票攻略：'八字合、五行定、转发锦鲤赢大奖'...",
                     options: [
-                    { text: "购买加速包（智商税）", effect: { money: -300, san: 10 }, result: "花了300买加速包，虽然根本不知道有没有用，但花钱买个心理安慰，值了！" },
-                    { text: "发朋友圈乞讨加速", effect: { family: 10, san: 5 }, result: "发朋友圈求助，五个同学帮你点加速。虽然没抢到票，但你收获了'人缘好'的虚名。" },
-                    { text: "一怒之下买机票", effect: { money: -800, san: 20 }, result: "你一咬牙买了机票。两小时就到家，在高铁上挤成沙丁鱼的朋友们纷纷点赞：" }
+                    { text: "购买加速包（智商税）", effect: { money: -300, san: 5, family: -3, weight: 0 }, result: "花了300买加速包，虽然根本不知道有没有用，但花钱买个心理安慰，值了！" },
+                    { text: "发朋友圈乞讨加速", effect: { money: 0, san: 5, family: 8, weight: 0 }, result: "发朋友圈求助，五个同学帮你点加速。虽然没抢到票，但你收获了'人缘好'的虚名。" },
+                    { text: "一怒之下买机票", effect: { money: -800, san: 15, family: 5, weight: -2 }, result: "你一咬牙买了机票。两小时就到家，在高铁上挤成沙丁鱼的朋友们纷纷点赞。" }
                     ]
                 },
                 {
                     title: "拼车遇到狠人",
                     desc: "老乡群里有人发拼车：'全程高速不堵车，司机技术稳如老狗，可带宠物！'",
                     options: [
-                    { text: "盲上，赌一把人品", effect: { money: -300, family: 8, san: 5 }, result: "司机是你初中同桌，一路聊得很投机。你才知道：原来当年他追你没追上，现在成了网约车司机..." },
-                    { text: "怂了，还是高铁安全", effect: { san: -5 }, result: "你担心安全问题，最后还是坐了高铁。虽然安全，但你在朋友圈看到拼车的人已经到家晒火锅了。" },
-                    { text: "拉上怨种朋友一起", effect: { money: -250, family: 5, san: 10 }, result: "你拉上隔壁村发小一起，路上斗地主赢了他50块。友情的小船，说翻就翻。" }
+                    { text: "盲上，赌一把人品", effect: { money: -300, san: 8, family: 12, weight: -1 }, result: "司机是你初中同桌，一路聊得很投机。你才知道：原来当年他追你没追上，现在成了网约车司机..." },
+                    { text: "怂了，还是高铁安全", effect: { money: -150, san: -5, family: -3, weight: 0 }, result: "你担心安全问题，最后还是坐了高铁。虽然安全，但你在朋友圈看到拼车的人已经到家晒火锅了。" },
+                    { text: "拉上怨种朋友一起", effect: { money: -250, san: 12, family: 10, weight: -2 }, result: "你拉上隔壁村发小一起，路上斗地主赢了他50块。友情的小船，说翻就翻。" }
                     ]
                 }
             ],
@@ -112,27 +112,27 @@
                     title: "进门就要被盘",
                     desc: "刚进家门，妈妈开启审问模式：'怎么又瘦了/胖了？''工资多少了？''有对象没？''隔壁小明二胎了'",
                     options: [
-                    { text: "开启马屁模式", effect: { family: 15, san: 5 }, result: "你违心地夸赞妈妈烫的头发'很有韩流范儿'。妈妈开心得给你煮了碗面，你自己觉得这碗面里全是演技的味道。" },
-                    { text: "装死，直接躺平", effect: { family: -10, san: 15 }, result: "你妈骂骂咧咧地去热饭了。虽然挨骂，但躺在床上刷手机的那一刻，你觉得：这才是回家的意义！" },
-                    { text: "钞能力秒杀全场", effect: { money: -1000, family: 30, san: 5 }, result: "你掏出给爸妈的大红包。妈妈立马转怒为喜，在家族群连发三条朋友圈炫耀。钱果然能通神！" }
+                    { text: "开启马屁模式", effect: { money: 0, san: 10, family: 15, weight: 0 }, result: "你违心地夸赞妈妈烫的头发'很有韩流范儿'。妈妈开心得给你煮了碗面，你自己觉得这碗面里全是演技的味道。" },
+                    { text: "装死，直接躺平", effect: { money: 0, san: 15, family: -12, weight: 0 }, result: "你妈骂骂咧咧地去热饭了。虽然挨骂，但躺在床上刷手机的那一刻，你觉得：这才是回家的意义！" },
+                    { text: "钞能力秒杀全场", effect: { money: -800, san: 8, family: 25, weight: -1 }, result: "你掏出给爸妈的大红包。妈妈立马转怒为喜，在家族群连发三条朋友圈炫耀。钱果然能通神！" }
                     ]
                 },
                 {
                     title: "家族群讨伐大会",
                     desc: "刚进家门还没坐下，手机就震个不停。家族群里40个人等你报平安，七大姑八大姨开始'云盘问'。",
                     options: [
-                    { text: "发定位保平安", effect: { family: 8, san: 5 }, result: "群里一片点赞，三姑婆秒回：'晚上来吃饭，给你介绍对象'。你暗叫不好，但为时已晚..." },
-                    { text: "装没看到，手机静音", effect: { san: 10, family: -5 }, result: "你关掉手机专心陪爸妈。群里有人嘀咕：'这孩子架子真大，连群消息都不回'。" },
-                    { text: "发红包炸鱼塘", effect: { money: -200, family: 20, san: 8 }, result: "200块分成50个红包，瞬间刷屏。大家都夸你'大气！'你用200块买来了清静，血赚！" }
+                    { text: "发定位保平安", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "群里一片点赞，三姑婆秒回：'晚上来吃饭，给你介绍对象'。你暗叫不好，但为时已晚..." },
+                    { text: "装没看到，手机静音", effect: { money: 0, san: 10, family: -8, weight: 0 }, result: "你关掉手机专心陪爸妈。群里有人嘀咕：'这孩子架子真大，连群消息都不回'。" },
+                    { text: "发红包炸鱼塘", effect: { money: -200, san: 12, family: 20, weight: 0 }, result: "200块分成50个红包，瞬间刷屏。大家都夸你'大气！'你用200块买来了清静，血赚！" }
                     ]
                 },
                 {
                     title: "邻居大妈的八卦时间",
                     desc: "隔壁王大妈听说你回来了，拿着瓜子来串门：'哎哟，听说你在大厂上班？一个月能挣多少啊？'",
                     options: [
-                    { text: "硬着头皮聊", effect: { family: 10, san: -5 }, result: "你聊了两个小时家常，嘴皮子都磨破了。王大妈到处夸你'这孩子懂礼貌，就是不太会说话'。" },
-                    { text: "假装接电话逃跑", effect: { san: 5, family: -5 }, result: "你假装老板有急事找你。王大妈失望地走了，但你听到她嘀咕：'这孩子咋跟坐牢似的回来就忙着工作'" },
-                    { text: "用零食堵住她的嘴", effect: { money: -100, family: 15, san: 5 }, result: "你把路上买的零食送给王大妈。她乐得合不拢嘴：'哎哟这孩子真孝顺'。用100块换个清净，值！" }
+                    { text: "硬着头皮聊", effect: { money: 0, san: -8, family: 12, weight: 0 }, result: "你聊了两个小时家常，嘴皮子都磨破了。王大妈到处夸你'这孩子懂礼貌，就是不太会说话'。" },
+                    { text: "假装接电话逃跑", effect: { money: 0, san: 8, family: -8, weight: 0 }, result: "你假装老板有急事找你。王大妈失望地走了，但你听到她嘀咕：'这孩子咋跟坐牢似的回来就忙着工作'。" },
+                    { text: "用零食堵住她的嘴", effect: { money: -100, san: 8, family: 15, weight: 2 }, result: "你把路上买的零食送给王大妈。她乐得合不拢嘴：'哎哟这孩子真孝顺'。用100块买个清净，值！" }
                     ]
                 }
             ],
@@ -141,27 +141,27 @@
                     title: "年夜饭修罗场",
                     desc: "七大姑八大姨齐聚一堂。大姨夹了一块大肥肉给你，眼神犀利：'来，姨给你夹块肉。对了，现在工资多少了？'",
                     options: [
-                    { text: "老实交代工资", effect: { san: -5, family: 10 }, result: "你说出了真实工资。二舅露出'我就知道你混得一般'的微笑，大姨说'还行还行，能养活自己就行'。你心里一万只草泥马奔腾而过。" },
-                    { text: "开始吹牛：年薪百万", effect: { san: 15, family: 5 }, result: "全场震惊，纷纷给你敬酒。你享受了一把众星捧月的感觉，但知道迟早要穿帮。算了，装X一时爽，一直装一直爽！" },
-                    { text: "吃掉肥肉转移话题", effect: { weight: 5, family: 5, san: 5 }, result: "你吞下了那块油腻的肥肉，满嘴流油地夸'真香！'成功堵住了大姨的嘴。虽然胖了，但躲过一劫真爽！" }
+                    { text: "老实交代工资", effect: { money: 0, san: -5, family: 10, weight: 0 }, result: "你说出了真实工资。二舅露出'我就知道你混得一般'的微笑，大姨说'还行还行，能养活自己就行'。你心里一万只草泥马奔腾而过。" },
+                    { text: "开始吹牛：年薪百万", effect: { money: 0, san: 15, family: 5, weight: 0 }, result: "全场震惊，纷纷给你敬酒。你享受了一把众星捧月的感觉，但知道迟早要穿帮。算了，装X一时爽，一直装一直爽！" },
+                    { text: "吃掉肥肉转移话题", effect: { money: 0, san: 5, family: 5, weight: 5 }, result: "你吞下了那块油腻的肥肉，满嘴流油地夸'真香！'成功堵住了大姨的嘴。虽然胖了，但躲过一劫真爽！" }
                     ]
                 },
                 {
                     title: "贴春联翻车现场",
                     desc: "爸爸叫你去贴春联，你踩在凳子上手忙脚乱。妈妈在旁边指导：'歪了歪了！高了高了！你是不是傻？'",
                     options: [
-                    { text: "认真贴，贴到完美", effect: { family: 10, san: -5 }, result: "你贴得整整齐齐。爸爸满意地点头，邻居路过夸你'这孩子手巧'。只有你知道贴了八遍才贴好。" },
-                    { text: "随便贴贴，主打一个佛系", effect: { san: 5, family: -5 }, result: "你贴得歪七扭八。妈妈叹气：'算了算了，这样也有年味'。你内心：这叫抽象艺术，你们不懂。" },
-                    { text: "花钱请人，钞能力解决", effect: { money: -200, family: 5, san: 10 }, result: "花了200找专业师傅。贴得又快又好，你还能在旁边指挥。妈妈夸你'会过日子'，你心里：这叫会花钱！" }
+                    { text: "认真贴，贴到完美", effect: { money: 0, san: -5, family: 10, weight: 0 }, result: "你贴得整整齐齐。爸爸满意地点头，邻居路过夸你'这孩子手巧'。只有你知道贴了八遍才贴好。" },
+                    { text: "随便贴贴，主打一个佛系", effect: { money: 0, san: 5, family: -5, weight: 0 }, result: "你贴得歪七扭八。妈妈叹气：'算了算了，这样也有年味'。你内心：这叫抽象艺术，你们不懂。" },
+                    { text: "花钱请人，钞能力解决", effect: { money: -200, san: 10, family: 5, weight: 0 }, result: "花了200找专业师傅。贴得又快又好，你还能在旁边指挥。妈妈夸你'会过日子'，你心里：这叫会花钱！" }
                     ]
                 },
                 {
                     title: "厨房打杂工",
                     desc: "厨房里忙得不可开交，妈妈喊你去帮忙：'别玩手机了！快来剥蒜！'",
                     options: [
-                    { text: "积极表现当个好孩子", effect: { family: 15, san: -8, weight: -2 }, result: "你忙活一下午，瘦了两斤。妈妈感动地说：'孩子终于长大了'。你内心：我只是为了少听两句唠叨..." },
-                    { text: "象征性帮忙划水", effect: { family: 5, san: 5 }, result: "你洗了三个碗就摸鱼了。妈妈说：'算了，你也别添乱了'。你内心：这就是我想要的效果！" },
-                    { text: "躺平看剧当咸鱼", effect: { san: 10, family: -8 }, result: "你在客厅等吃。妈妈一边炒菜一边骂你懒。你内心：骂吧骂吧，我听不见，反正有肉吃就行。" }
+                    { text: "积极表现当个好孩子", effect: { money: 0, san: -8, family: 15, weight: -2 }, result: "你忙活一下午，瘦了两斤。妈妈感动地说：'孩子终于长大了'。你内心：我只是为了少听两句唠叨..." },
+                    { text: "象征性帮忙划水", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你洗了三个碗就摸鱼了。妈妈说：'算了，你也别添乱了'。你内心：这就是我想要的效果！" },
+                    { text: "躺平看剧当咸鱼", effect: { money: 0, san: 10, family: -8, weight: 0 }, result: "你在客厅等吃。妈妈一边炒菜一边骂你懒。你内心：骂吧骂吧，我听不见，反正有肉吃就行。" }
                     ]
                 }
             ],
@@ -170,27 +170,27 @@
                     title: "春晚尴尬时刻",
                     desc: "全家围坐看春晚，小品尴尬得让人想钻地。爸爸突然cue你：'你不是在大厂吗？来个才艺！'",
                     options: [
-                    { text: "当场背诵公司OKR", effect: { san: 10, family: -5 }, result: "你声情并茂地背诵了三个季度的OKR。全家人一脸懵圈，奶奶鼓掌：'这孩子有出息，说的啥都听不懂'。" },
-                    { text: "打开手机跳科目三", effect: { san: 20, family: -5 }, result: "你在客厅跳起了科目三。妈妈捂脸：'这孩子是不是在外面工作压力太大了'。二舅拿出手机开始录像，说要发抖音。" },
-                    { text: "假装上厕所逃跑", effect: { san: 10, family: 5 }, result: "你钻进厕所刷了两个小时手机。出来时妈妈给你留了水果，还夸你'懂事不添乱'。这就是成年人的生存智慧！" }
+                    { text: "当场背诵公司OKR", effect: { money: 0, san: 10, family: -5, weight: 0 }, result: "你声情并茂地背诵了三个季度的OKR。全家人一脸懵圈，奶奶鼓掌：'这孩子有出息，说的啥都听不懂'。" },
+                    { text: "打开手机跳科目三", effect: { money: 0, san: 20, family: -5, weight: -2 }, result: "你在客厅跳起了科目三。妈妈捂脸：'这孩子是不是在外面工作压力太大了'。二舅拿出手机开始录像，说要发抖音。" },
+                    { text: "假装上厕所逃跑", effect: { money: 0, san: 10, family: 5, weight: 0 }, result: "你钻进厕所刷了两个小时手机。出来时妈妈给你留了水果，还夸你'懂事不添乱'。这就是成年人的生存智慧！" }
                     ]
                 },
                 {
                     title: "家族群抢红包大战",
                     desc: "家族群里开始疯狂发红包，手慢无！你说：'这是过年唯一的娱乐活动了'",
                     options: [
-                    { text: "疯狂点击，手指都要断了", effect: { money: 100, family: 5, san: 8 }, result: "你抢了20个，运气王一次！虽然只有100块，但抢到红包的快感让你忘记了生活的艰辛..." },
-                    { text: "只抢长辈的，有原则", effect: { money: 50, family: 10, san: 5 }, result: "你只抢长辈发的红包。三姑婆夸你：'这孩子有礼貌，知道尊老爱幼'。你内心：其实我只是怕抢多了小辈会恨我..." },
-                    { text: "反手发个大的，装X", effect: { money: -300, family: 25, san: 10 }, result: "你发了个200的拼手气。群里一片感谢和跪舔。你享受了一把当榜一的感觉，虽然钱包在滴血。" }
+                    { text: "疯狂点击，手指都要断了", effect: { money: 100, san: 8, family: 5, weight: 0 }, result: "你抢了20个，运气王一次！虽然只有100块，但抢到红包的快感让你忘记了生活的艰辛..." },
+                    { text: "只抢长辈的，有原则", effect: { money: 50, san: 5, family: 10, weight: 0 }, result: "你只抢长辈发的红包。三姑婆夸你：'这孩子有礼貌，知道尊老爱幼'。你内心：其实我只是怕抢多了小辈会恨我..." },
+                    { text: "反手发个大的，装X", effect: { money: -300, san: 10, family: 25, weight: 0 }, result: "你发了个200的拼手气。群里一片感谢和跪舔。你享受了一把当榜一的感觉，虽然钱包在滴血。" }
                     ]
                 },
                 {
                     title: "守岁极限挑战",
                     desc: "零点过后，你撑着困意和家人一起守岁。妈妈说：'年轻人不能睡，要守到天亮才吉利'",
                     options: [
-                    { text: "硬撑到天亮当卷王", effect: { san: -15, family: 20 }, result: "你顶着熊猫眼撑到了天亮。奶奶感动得塞给你压岁钱：'这孩子真孝顺'。你内心：我只是为了钱..." },
-                    { text: "十二点就睡，真香", effect: { san: 10, family: 5 }, result: "你实在撑不住，十二点就睡了。爸妈理解你：'现在的年轻人，工作压力大，理解理解'。" },
-                    { text: "陪妈妈聊八卦", effect: { san: -10, family: 25 }, result: "你和妈妈聊了一夜。她说了很多年轻时的故事，包括你爸当年的糗事。你内心：原来爸爸年轻时候也是个二货..." }
+                    { text: "硬撑到天亮当卷王", effect: { money: 200, san: -15, family: 20, weight: -2 }, result: "你顶着熊猫眼撑到了天亮。奶奶感动得塞给你压岁钱：'这孩子真孝顺'。你内心：我只是为了钱..." },
+                    { text: "十二点就睡，真香", effect: { money: 0, san: 10, family: 5, weight: 0 }, result: "你实在撑不住，十二点就睡了。爸妈理解你：'现在的年轻人，工作压力大，理解理解'。" },
+                    { text: "陪妈妈聊八卦", effect: { money: 0, san: -10, family: 25, weight: 0 }, result: "你和妈妈聊了一夜。她说了很多年轻时的故事，包括你爸当年的糗事。你内心：原来爸爸年轻时候也是个二货..." }
                     ]
                 }
             ],
@@ -199,27 +199,27 @@
                     title: "熊孩子袭击事件",
                     desc: "清晨7点，房门被暴力撞开。三个侄子侄女冲进来跳上你的床：'起床发红包啦！'",
                     options: [
-                    { text: "死守被窝，拒绝起床", effect: { san: -15, family: -8, weight: -2 }, result: "你在被窝里遭受了踩踏和尖叫攻击。不过被折腾得没吃早饭，瘦了两斤。这也算是因祸得福？" },
-                    { text: "花钱买清静", effect: { money: -800, family: 20, san: 10 }, result: "你含泪发了三个大红包。孩子们拿着钱跑了，世界终于清静了。你觉得这800块花得太值了！" },
-                    { text: "打开王者荣耀，收买人心", effect: { san: 15, family: 10 }, result: "你打开游戏，孩子们瞬间安静。你成了'最会玩的大哥哥/姐姐'。孩子们承诺以后不吵你睡觉！" }
+                    { text: "死守被窝，拒绝起床", effect: { money: 0, san: -15, family: -8, weight: -2 }, result: "你在被窝里遭受了踩踏和尖叫攻击。不过被折腾得没吃早饭，瘦了两斤。这也算是因祸得福？" },
+                    { text: "花钱买清静", effect: { money: -800, san: 10, family: 20, weight: 0 }, result: "你含泪发了三个大红包。孩子们拿着钱跑了，世界终于清静了。你觉得这800块花得太值了！" },
+                    { text: "打开王者荣耀，收买人心", effect: { money: 0, san: 15, family: 10, weight: 0 }, result: "你打开游戏，孩子们瞬间安静。你成了'最会玩的大哥哥/姐姐'。孩子们承诺以后不吵你睡觉！" }
                     ]
                 },
                 {
                     title: "拜年马拉松第一天",
                     desc: "大年初一，你跟着爸妈开始挨家挨户拜年。你说：'这是我最害怕的环节'",
                     options: [
-                    { text: "全程营业式假笑", effect: { family: 20, san: -15, money: 300 }, result: "你笑容满面地拜了一天年，脸部肌肉都僵硬了。但收到的红包总额让你觉得：这些假笑都是值得的！" },
-                    { text: "适度表演，保存实力", effect: { family: 10, san: 5, money: 200 }, result: "你只在长辈面前积极。红包收得一般，但至少精神还正常，没有当场去世。" },
-                    { text: "假装头疼在家躺平", effect: { san: 10, family: -15, money: 100 }, result: "你假装头疼没去。妈妈帮你拜了，但你在家族群被点名批评。有人说：'这孩子是不是看不起亲戚'？" }
+                    { text: "全程营业式假笑", effect: { money: 300, san: -15, family: 20, weight: 0 }, result: "你笑容满面地拜了一天年，脸部肌肉都僵硬了。但收到的红包总额让你觉得：这些假笑都是值得的！" },
+                    { text: "适度表演，保存实力", effect: { money: 200, san: 5, family: 10, weight: 0 }, result: "你只在长辈面前积极。红包收得一般，但至少精神还正常，没有当场去世。" },
+                    { text: "假装头疼在家躺平", effect: { money: 100, san: 10, family: -15, weight: 0 }, result: "你假装头疼没去。妈妈帮你拜了，但你在家族群被点名批评。有人说：'这孩子是不是看不起亲戚'？" }
                     ]
                 },
                 {
                     title: "大伯家的豪华宴席",
                     desc: "大伯家办了三大桌，请全家族吃饭。你说：'又要进行社交表演了'",
                     options: [
-                    { text: "主动敬酒当社牛", effect: { family: 15, san: -10, weight: 3 }, result: "你挨桌敬酒，喝得微醺。大伯拍着肩膀夸你：'这孩子能喝！以后有出息！'你内心：我只是想活着..." },
-                    { text: "找个角落埋头苦吃", effect: { san: 10, weight: 5 }, result: "你默默吃了三盘菜。虽然被亲戚们说不合群，但美食当前谁管他们？你吃得很开心！" },
-                    { text: "躲厨房当洗碗工", effect: { family: 20, san: 5, weight: -2 }, result: "你在厨房帮忙端菜。大娘夸你勤快，偷偷给你塞了个大鸡腿。你内心：还是厨房安全，没有催婚..." }
+                    { text: "主动敬酒当社牛", effect: { money: 0, san: -10, family: 15, weight: 3 }, result: "你挨桌敬酒，喝得微醺。大伯拍着肩膀夸你：'这孩子能喝！以后有出息！'你内心：我只是想活着..." },
+                    { text: "找个角落埋头苦吃", effect: { money: 0, san: 10, family: 0, weight: 5 }, result: "你默默吃了三盘菜。虽然被亲戚们说不合群，但美食当前谁管他们？你吃得很开心！" },
+                    { text: "躲厨房当洗碗工", effect: { money: 0, san: 5, family: 20, weight: -2 }, result: "你在厨房帮忙端菜。大娘夸你勤快，偷偷给你塞了个大鸡腿。你内心：还是厨房安全，没有催婚..." }
                     ]
                 }
             ],
@@ -228,27 +228,27 @@
                     title: "相亲翻车现场",
                     desc: "被骗去'喝茶'，结果对面坐着王媒婆介绍的'优质对象'。对方：'彩礼38万8，可以分期，要生三胎，你会做饭吗？'",
                     options: [
-                    { text: "发疯文学劝退", effect: { san: 20, family: -15 }, result: "你问对方'生孩子能报销吗？能替我上班吗？' 对方吓得落荒而逃。虽然得罪了媒婆，但你爽翻了！" },
-                    { text: "礼貌敷衍，加个微信", effect: { san: 5, family: 10 }, result: "你们加了微信，但对方头像是个微商。你屏蔽了朋友圈，维持表面和平。三姑婆夸你会来事。" },
-                    { text: "疯狂点菜吃回本", effect: { money: -100, weight: 5, san: 10 }, result: "你点了三人份的菜。虽然对方看你的眼神像看饭桶，但美食当前，你吃得很开心！" }
+                    { text: "发疯文学劝退", effect: { money: 0, san: 20, family: -15, weight: 0 }, result: "你问对方'生孩子能报销吗？能替我上班吗？' 对方吓得落荒而逃。虽然得罪了媒婆，但你爽翻了！" },
+                    { text: "礼貌敷衍，加个微信", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "你们加了微信，但对方头像是个微商。你屏蔽了朋友圈，维持表面和平。三姑婆夸你会来事。" },
+                    { text: "疯狂点菜吃回本", effect: { money: -100, san: 10, family: 0, weight: 5 }, result: "你点了三人份的菜。虽然对方看你的眼神像看饭桶，但美食当前，你吃得很开心！" }
                     ]
                 },
                 {
                     title: "回娘家（外婆家）",
                     desc: "按照习俗，今天是回娘家的日子。妈妈说：'你外婆想死你了，还说要给你包红包'",
                     options: [
-                    { text: "积极陪同当乖孙", effect: { family: 15, san: -5, money: 200 }, result: "你跟着妈妈回外婆家。外婆见了你眼泪都下来了，塞给你压岁钱：'买点好吃的'。你内心：我又不是孩子了..." },
-                    { text: "假装工作要忙", effect: { san: 5, family: -10 }, result: "你假装老板有急事。妈妈一个人去了，回来有点不开心。你在家族群里发了红包补救。" },
-                    { text: "提前到达刷好感", effect: { family: 20, san: -10, weight: -2 }, result: "你早早就去外婆家帮忙。外婆感动得到处夸你，你成了'别人家的孩子'模板。" }
+                    { text: "积极陪同当乖孙", effect: { money: 200, san: -5, family: 15, weight: 0 }, result: "你跟着妈妈回外婆家。外婆见了你眼泪都下来了，塞给你压岁钱：'买点好吃的'。你内心：我又不是孩子了..." },
+                    { text: "假装工作要忙", effect: { money: -100, san: 5, family: -10, weight: 0 }, result: "你假装老板有急事。妈妈一个人去了，回来有点不开心。你在家族群里发了红包补救。" },
+                    { text: "提前到达刷好感", effect: { money: 0, san: -10, family: 20, weight: -2 }, result: "你早早就去外婆家帮忙。外婆感动得到处夸你，你成了'别人家的孩子'模板。" }
                     ]
                 },
                 {
                     title: "二姨的麻将局",
                     desc: "二姨家支起了麻将桌，说：'三缺一，来来来！' 你内心：'我的钱包在颤抖'",
                     options: [
-                    { text: "上桌开战，赢钱要紧", effect: { money: 300, family: -5, san: 10 }, result: "你赢了300！虽然二姨脸色不好，但你心想：这钱是我凭实力赢的！" },
-                    { text: "围观当军师", effect: { family: 5, san: 5 }, result: "你在旁边看，偶尔指点。大家说你是'军师'。你内心：这样既能参与又不用输钱，完美！" },
-                    { text: "假装不会打", effect: { san: -5 }, result: "你说不会打，成功逃避。虽然有点不甘心，但想到能保住钱包，你释然了。" }
+                    { text: "上桌开战，赢钱要紧", effect: { money: 300, san: 10, family: -5, weight: 0 }, result: "你赢了300！虽然二姨脸色不好，但你心想：这钱是我凭实力赢的！" },
+                    { text: "围观当军师", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你在旁边看，偶尔指点。大家说你是'军师'。你内心：这样既能参与又不用输钱，完美！" },
+                    { text: "假装不会打", effect: { money: 0, san: -5, family: 0, weight: 0 }, result: "你说不会打，成功逃避。虽然有点不甘心，但想到能保住钱包，你释然了。" }
                     ]
                 }
             ],
@@ -257,27 +257,27 @@
                     title: "麻将桌风云再起",
                     desc: "三姑家开起了大赌局。你被强行拉上桌，对面是'麻将皇后'二姨，旁边是'算盘精'四舅。",
                     options: [
-                    { text: "认真打，赢光他们", effect: { money: 2000, family: -25, san: 15 }, result: "你大杀四方，赢了2000块！虽然亲戚们脸色比锅底还黑，但你爽翻了！这就是实力！" },
-                    { text: "故意输，当个乖宝宝", effect: { money: -800, family: 25, san: 10 }, result: "你配合演戏输了。三姑私下塞给你500：'孩子，拿着买点好吃的'。血赚！这波不亏！" },
-                    { text: "边打边教表弟", effect: { money: 200, family: 15, san: 5 }, result: "你一边打一边教表弟。三姑夸你会带人，表弟说你是'最好的表哥/姐'。一举两得！" }
+                    { text: "认真打，赢光他们", effect: { money: 2000, san: 15, family: -25, weight: 0 }, result: "你大杀四方，赢了2000块！虽然亲戚们脸色比锅底还黑，但你爽翻了！这就是实力！" },
+                    { text: "故意输，当个乖宝宝", effect: { money: -800, san: 10, family: 25, weight: 0 }, result: "你配合演戏输了。三姑私下塞给你500：'孩子，拿着买点好吃的'。血赚！这波不亏！" },
+                    { text: "边打边教表弟", effect: { money: 200, san: 5, family: 15, weight: 0 }, result: "你一边打一边教表弟。三姑夸你会带人，表弟说你是'最好的表哥/姐'。一举两得！" }
                     ]
                 },
                 {
                     title: "庙会人山人海",
                     desc: "镇上的庙会今天开始，人挤人，你说：'这比早高峰的地铁还恐怖'",
                     options: [
-                    { text: "硬着头皮去凑热闹", effect: { san: 10, weight: -3, family: 5, money: -200 }, result: "你挤了一下午，买了各种小吃。虽然花了钱，但你拍了很多照片发朋友圈，收获了无数点赞。" },
-                    { text: "在家躺平当咸鱼", effect: { san: 5, family: -5 }, result: "你在家躺了一天。妈妈说你懒，但你觉得：这就是春节的正确打开方式。" },
-                    { text: "约发小一起逛庙会", effect: { san: 15, family: 5, money: -300 }, result: "你约上发小一起逛，吐槽工作和生活。聊了聊近况，你们发现：原来大家都是怨种..." }
+                    { text: "硬着头皮去凑热闹", effect: { money: -200, san: 10, family: 5, weight: -3 }, result: "你挤了一下午，买了各种小吃。虽然花了钱，但你拍了很多照片发朋友圈，收获了无数点赞。" },
+                    { text: "在家躺平当咸鱼", effect: { money: 0, san: 5, family: -5, weight: 0 }, result: "你在家躺了一天。妈妈说你懒，但你觉得：这就是春节的正确打开方式。" },
+                    { text: "约发小一起逛庙会", effect: { money: -300, san: 15, family: 5, weight: -2 }, result: "你约上发小一起逛，吐槽工作和生活。聊了聊近况，你们发现：原来大家都是怨种..." }
                     ]
                 },
                 {
                     title: "远房亲戚突然袭击",
                     desc: "远房表亲突然来访，带着一堆不知名的礼物。你说：'这是谁？我认识吗？'",
                     options: [
-                    { text: "硬着头皮热情接待", effect: { family: 10, san: -10, money: -200 }, result: "你请吃饭又买礼物。虽然破费，但妈妈夸你'懂人情世故'。你内心：我是为了在妈妈面前表现..." },
-                    { text: "礼貌敷衍，快速结束", effect: { family: 5, san: 5, money: -100 }, result: "你泡茶招待，聊了一会儿就假装有工作。对方也识趣地说：'那不打扰了'。" },
-                    { text: "假装不在家成功逃脱", effect: { san: 5, family: -10 }, result: "你假装出门办事。妈妈回来埋怨你不懂事。但你内心：我成功躲过一劫，爽！" }
+                    { text: "硬着头皮热情接待", effect: { money: -200, san: -10, family: 10, weight: 0 }, result: "你请吃饭又买礼物。虽然破费，但妈妈夸你'懂人情世故'。你内心：我是为了在妈妈面前表现..." },
+                    { text: "礼貌敷衍，快速结束", effect: { money: -100, san: 5, family: 5, weight: 0 }, result: "你泡茶招待，聊了一会儿就假装有工作。对方也识趣地说：'那不打扰了'。" },
+                    { text: "假装不在家成功逃脱", effect: { money: 0, san: 5, family: -10, weight: 0 }, result: "你假装出门办事。妈妈回来埋怨你不懂事。但你内心：我成功躲过一劫，爽！" }
                     ]
                 }
             ],
@@ -286,27 +286,27 @@
                     title: "同学聚会",
                     desc: "曾经的班花班草，如今有的秃顶有的发福。班长正在炫耀他的大G，气氛尴尬。",
                     options: [
-                    { text: "埋头苦吃", effect: { weight: 5, san: 10 }, result: "你默默吃了三盘酱肘子。虽然班长翻白眼，但美食当前，你很满足！" },
-                    { text: "倾听同学故事", effect: { san: 15, family: 5 }, result: "你安静地听大家吹牛。大家都夸你成熟稳重，有人还加你微信。" },
-                    { text: "凡尔赛发言", effect: { san: 20 }, result: "你说'大G太费油，还是共享单车环保'。全场死寂，但你暗爽得很！" }
+                    { text: "埋头苦吃", effect: { money: 0, san: 10, family: 0, weight: 5 }, result: "你默默吃了三盘酱肘子。虽然班长翻白眼，但美食当前，你很满足！" },
+                    { text: "倾听同学故事", effect: { money: 0, san: 15, family: 5, weight: 0 }, result: "你安静地听大家吹牛。大家都夸你成熟稳重，有人还加你微信。" },
+                    { text: "凡尔赛发言", effect: { money: 0, san: 20, family: -5, weight: 0 }, result: "你说'大G太费油，还是共享单车环保'。全场死寂，但你暗爽得很！" }
                     ]
                 },
                 {
                     title: "打牌消遣",
                     desc: "表姐组了个扑克局，喊你过去凑人数。",
                     options: [
-                    { text: "参加打牌", effect: { money: 200, family: 8, san: 12 }, result: "你赢了200！表姐说下次再约，你成了牌局常客。" },
-                    { text: "围观加油", effect: { family: 5, san: 8 }, result: "你在旁边看，偶尔指点。大家觉得气氛不错。" },
-                    { text: "拒绝邀请", effect: { san: 5, family: -5 }, result: "你说累了想休息。表姐有点失望，但也没勉强。" }
+                    { text: "参加打牌", effect: { money: 200, san: 12, family: 8, weight: 0 }, result: "你赢了200！表姐说下次再约，你成了牌局常客。" },
+                    { text: "围观加油", effect: { money: 0, san: 8, family: 5, weight: 0 }, result: "你在旁边看，偶尔指点。大家觉得气氛不错。" },
+                    { text: "拒绝邀请", effect: { money: 0, san: 5, family: -5, weight: 0 }, result: "你说累了想休息。表姐有点失望，但也没勉强。" }
                     ]
                 },
                 {
                     title: "网购年货",
                     desc: "趁着春节不打烊，你在淘宝上疯狂下单。",
                     options: [
-                    { text: "疯狂购物", effect: { money: -1000, san: 20, weight: 2 }, result: "买了一堆东西。虽然花了钱，但拆快递的时候真爽！" },
-                    { text: "理性消费", effect: { money: -300, san: 10 }, result: "只买了必需品。你觉得自己很克制，值得表扬。" },
-                    { text: "先加购物车", effect: { san: 5, money: -100 }, result: "你加了满满购物车，但只下单了几样。购物欲得到了满足。" }
+                    { text: "疯狂购物", effect: { money: -1000, san: 20, family: 0, weight: 2 }, result: "买了一堆东西。虽然花了钱，但拆快递的时候真爽！" },
+                    { text: "理性消费", effect: { money: -300, san: 10, family: 0, weight: 0 }, result: "只买了必需品。你觉得自己很克制，值得表扬。" },
+                    { text: "先加购物车", effect: { money: -100, san: 5, family: 0, weight: 0 }, result: "你加了满满购物车，但只下单了几样。购物欲得到了满足。" }
                     ]
                 }
             ],
@@ -315,27 +315,27 @@
                     title: "拜年马拉松",
                     desc: "今天要拜访七大姑八大姨，每家都要送礼、寒暄、被催婚。你的腿已经迈不动了。",
                     options: [
-                    { text: "全勤打卡", effect: { san: -20, family: 30, money: 500 }, result: "你跑遍了15家亲戚。虽然累，但收到的红包总额惊人！" },
-                    { text: "战略性逃课", effect: { family: -10, san: 15 }, result: "你只去了三家就溜了。虽然有人不满，但你用时间打了个盹。" },
-                    { text: "网购礼物凑数", effect: { money: -600, family: 10, san: 5 }, result: "你在淘宝买了礼盒。虽然花了钱，但省了体力。" }
+                    { text: "全勤打卡", effect: { money: 500, san: -20, family: 30, weight: -2 }, result: "你跑遍了15家亲戚。虽然累，但收到的红包总额惊人！" },
+                    { text: "战略性逃课", effect: { money: 0, san: 15, family: -10, weight: 0 }, result: "你只去了三家就溜了。虽然有人不满，但你用时间打了个盹。" },
+                    { text: "网购礼物凑数", effect: { money: -600, san: 5, family: 10, weight: 0 }, result: "你在淘宝买了礼盒。虽然花了钱，但省了体力。" }
                     ]
                 },
                 {
                     title: "迎财神",
                     desc: "正月初五迎财神，家里要放鞭炮、吃饺子。",
                     options: [
-                    { text: "积极参与", effect: { family: 15, san: 10, money: -200 }, result: "你买了鞭炮，帮着包饺子。全家其乐融融。" },
-                    { text: "象征性参与", effect: { family: 8, san: 5 }, result: "你吃了几个饺子就算参与了。大家也不勉强你。" },
-                    { text: "完全不在意", effect: { san: 15, family: -10 }, result: "你对这些习俗不感冒。妈妈说你忘了根本。" }
+                    { text: "积极参与", effect: { money: -200, san: 10, family: 15, weight: 0 }, result: "你买了鞭炮，帮着包饺子。全家其乐融融。" },
+                    { text: "象征性参与", effect: { money: 0, san: 5, family: 8, weight: 0 }, result: "你吃了几个饺子就算参与了。大家也不勉强你。" },
+                    { text: "完全不在意", effect: { money: 0, san: 15, family: -10, weight: 0 }, result: "你对这些习俗不感冒。妈妈说你忘了根本。" }
                     ]
                 },
                 {
                     title: "KTV狂欢",
                     desc: "表弟提议去KTV唱歌，家族里的年轻人纷纷响应。",
                     options: [
-                    { text: "热情参加", effect: { san: 20, family: 10, money: -200 }, result: "你唱了三小时，嗓子都哑了。但释放了压力，爽！" },
-                    { text: "礼貌拒绝", effect: { san: 5, family: 5 }, result: "你说不太舒服，在家休息。大家理解你的选择。" },
-                    { text: "去但只听不唱", effect: { san: 12, family: 8, money: -100 }, result: "你去了KTV，但一直在鼓掌。大家觉得你是好听众。" }
+                    { text: "热情参加", effect: { money: -200, san: 20, family: 10, weight: -2 }, result: "你唱了三小时，嗓子都哑了。但释放了压力，爽！" },
+                    { text: "礼貌拒绝", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你说不太舒服，在家休息。大家理解你的选择。" },
+                    { text: "去但只听不唱", effect: { money: -100, san: 12, family: 8, weight: 0 }, result: "你去了KTV，但一直在鼓掌。大家觉得你是好听众。" }
                     ]
                 }
             ],
@@ -344,27 +344,27 @@
                     title: "返程前的馈赠",
                     desc: "假期余额不足。爸妈开始往你行李箱里塞东西：腊肉、活鸡、甚至还有两桶油。",
                     options: [
-                    { text: "照单全收", effect: { weight: 5, family: 15, san: 5 }, result: "你背着比你还重的特产。虽然累，但妈妈开心得给你包了饺子。" },
-                    { text: "精简挑选", effect: { family: 5, san: 10 }, result: "你机智地只选了最喜欢的腊肉和辣酱。妈妈也夸你会过日子。" },
-                    { text: "偷偷叫快递", effect: { money: -200, family: 5, san: 15 }, result: "你花巨资叫了顺丰冷链。箱子轻了，妈妈开心，你也开心。" }
+                    { text: "照单全收", effect: { money: 0, san: 5, family: 15, weight: 5 }, result: "你背着比你还重的特产。虽然累，但妈妈开心得给你包了饺子。" },
+                    { text: "精简挑选", effect: { money: 0, san: 10, family: 5, weight: 2 }, result: "你机智地只选了最喜欢的腊肉和辣酱。妈妈也夸你会过日子。" },
+                    { text: "偷偷叫快递", effect: { money: -200, san: 15, family: 5, weight: 0 }, result: "你花巨资叫了顺丰冷链。箱子轻了，妈妈开心，你也开心。" }
                     ]
                 },
                 {
                     title: "告别聚餐",
                     desc: "临走前，家里组织了一次告别聚餐。",
                     options: [
-                    { text: "积极张罗", effect: { family: 20, san: -10, money: -400 }, result: "你订了餐厅，请了所有亲戚。大家夸你孝顺懂事。" },
-                    { text: "随大流", effect: { family: 10, san: 5, money: -200 }, result: "你参与了聚餐，AA制付了钱。大家满意，你也还承受得起。" },
-                    { text: "已经走了", effect: { san: 10, family: -5 }, result: "你今天一早就走了。妈妈说你赶得急，但也没怪你。" }
+                    { text: "积极张罗", effect: { money: -400, san: -10, family: 20, weight: 0 }, result: "你订了餐厅，请了所有亲戚。大家夸你孝顺懂事。" },
+                    { text: "随大流", effect: { money: -200, san: 5, family: 10, weight: 0 }, result: "你参与了聚餐，AA制付了钱。大家满意，你也还承受得起。" },
+                    { text: "已经走了", effect: { money: 0, san: 10, family: -5, weight: 0 }, result: "你今天一早就走了。妈妈说你赶得急，但也没怪你。" }
                     ]
                 },
                 {
                     title: "整理行李",
                     desc: "明天就要走了，你开始收拾行李。",
                     options: [
-                    { text: "认真整理", effect: { san: 5, family: 10 }, result: "你把东西整理得井井有条。妈妈夸你会过日子。" },
-                        { text: "胡乱塞一通", effect: { san: 10 }, result: "你把东西胡乱塞进箱子。反正能带走的都带走。" },
-                    { text: "让妈妈帮忙", effect: { family: 15, san: -5 }, result: "妈妈帮你收拾，唠叨了一下午。但你啥心没操。" }
+                    { text: "认真整理", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "你把东西整理得井井有条。妈妈夸你会过日子。" },
+                    { text: "胡乱塞一通", effect: { money: 0, san: 10, family: 0, weight: 0 }, result: "你把东西胡乱塞进箱子。反正能带走的都带走。" },
+                    { text: "让妈妈帮忙", effect: { money: 0, san: -5, family: 15, weight: 0 }, result: "妈妈帮你收拾，唠叨了一下午。但你啥心没操。" }
                     ]
                 }
             ],
@@ -373,27 +373,27 @@
                     title: "开工大吉",
                     desc: "闹钟响了，该回大厂搬砖了。看着镜子里的自己，你决定...",
                     options: [
-                    { text: "带上痛苦面具上班", effect: { san: -15, money: 2500 }, result: "开工大吉！虽然痛苦，但2500块的开工利是真金白银。" },
-                    { text: "请病假再苟一天", effect: { money: -300, san: 20 }, result: "全勤奖没了，但在出租屋躺平的一天是无价的！" },
-                    { text: "直接提离职", effect: { san: 30, money: -500 }, result: "你想通了，当场提离职！虽然损失工资，但你前所未有地自由！" }
+                    { text: "带上痛苦面具上班", effect: { money: 2500, san: -15, family: 0, weight: 0 }, result: "开工大吉！虽然痛苦，但2500块的开工利是真金白银。" },
+                    { text: "请病假再苟一天", effect: { money: -300, san: 20, family: 0, weight: 0 }, result: "全勤奖没了，但在出租屋躺平的一天是无价的！" },
+                    { text: "直接提离职", effect: { money: -500, san: 30, family: -5, weight: 0 }, result: "你想通了，当场提离职！虽然损失工资，但你前所未有地自由！" }
                     ]
                 },
                 {
                     title: "最后一顿饭",
                     desc: "临走前最后一顿家里的饭，妈妈做了你爱吃的菜。",
                     options: [
-                    { text: "大吃一顿", effect: { weight: 3, san: 10, family: 10 }, result: "你吃了很多，妈妈笑着看你吃，眼角有点湿润。" },
-                    { text: "尝尝就好", effect: { san: 5, family: 5 }, result: "你尝了几口就放下筷子。妈妈说你胃口小了。" },
-                    { text: "打包带走", effect: { family: 15, san: 5, weight: 2 }, result: "你让妈妈打包了一些。路上吃，家的味道延续。" }
+                    { text: "大吃一顿", effect: { money: 0, san: 10, family: 10, weight: 3 }, result: "你吃了很多，妈妈笑着看你吃，眼角有点湿润。" },
+                    { text: "尝尝就好", effect: { money: 0, san: 5, family: 5, weight: 0 }, result: "你尝了几口就放下筷子。妈妈说你胃口小了。" },
+                    { text: "打包带走", effect: { money: 0, san: 5, family: 15, weight: 2 }, result: "你让妈妈打包了一些。路上吃，家的味道延续。" }
                     ]
                 },
                 {
                     title: "告别时刻",
                     desc: "该走了，爸妈送你到村口。",
                     options: [
-                    { text: "依依不舍", effect: { family: 20, san: -10 }, result: "你和爸妈拥抱告别，差点哭了。村口的人都说你孝顺。" },
-                    { text: "淡定告别", effect: { family: 10, san: 5 }, result: "你和爸妈挥手告别。虽然不舍，但你表现得很坚强。" },
-                    { text: "潇洒离去", effect: { san: 15, family: 5 }, result: "你头也不回地走了。你觉得很快会回来的，不用那么伤感。" }
+                    { text: "依依不舍", effect: { money: 0, san: -10, family: 20, weight: 0 }, result: "你和爸妈拥抱告别，差点哭了。村口的人都说你孝顺。" },
+                    { text: "淡定告别", effect: { money: 0, san: 5, family: 10, weight: 0 }, result: "你和爸妈挥手告别。虽然不舍，但你表现得很坚强。" },
+                    { text: "潇洒离去", effect: { money: 0, san: 15, family: 5, weight: 0 }, result: "你头也不回地走了。你觉得很快会回来的，不用那么伤感。" }
                     ]
                 }
             ]
@@ -481,9 +481,11 @@
             }, [log, showResult]);
 
             const checkEndingCondition = (currentStats) => {
+                // 4种即死坏结局
                 if (currentStats.san <= 0) return ENDINGS.INSANE;
                 if (currentStats.money <= 0) return ENDINGS.BROKE;
                 if (currentStats.family <= 0) return ENDINGS.DISOWNED;
+                if (currentStats.weight >= 170) return ENDINGS.FAT;
                 return null;
             };
 
@@ -538,96 +540,76 @@
                 }
 
                 if (dayIndex >= storyEvents.length - 1) {
-                    // 检查全面崩溃结局（至少3项数值崩溃）
-                    const badCount = (stats.san <= 10 ? 1 : 0) +
-                                   (stats.money <= 200 ? 1 : 0) +
-                                   (stats.family <= 10 ? 1 : 0) +
-                                   (stats.weight >= 150 ? 1 : 0);
-                    if (badCount >= 3) {
-                        triggerEnding(ENDINGS.FAILURE);
-                        return;
-                    }
+                    // 通关！根据属性分布决定好结局
 
-                    // === 精准双属性结局（高优先级）===
-                    // 富丧比：有钱但精神崩溃
-                    if (stats.money >= 4000 && stats.san <= 40) {
-                        triggerEnding(ENDINGS.RICH_SAD);
-                        return;
-                    }
-                    // 金光闪闪的孤儿：巨富但六亲不认
-                    if (stats.money >= 5000 && stats.family <= 20) {
-                        triggerEnding(ENDINGS.LONELY_RICH);
-                        return;
-                    }
-                    // 社交牛逼症：亲情爆满且有钱
-                    if (stats.family >= 80 && stats.money >= 1000) {
-                        triggerEnding(ENDINGS.SOCIAL_KING);
-                        return;
-                    }
-                    // 打工人永不屈服：亲情高但没钱
-                    if (stats.family >= 70 && stats.money <= 1000) {
-                        triggerEnding(ENDINGS.SLAVE);
-                        return;
-                    }
+                    // 计算每个属性的标准化得分（0-100）
+                    const sanScore = Math.max(0, Math.min(100, stats.san));
+                    const moneyScore = Math.max(0, Math.min(100, stats.money / 70)); // 假设7000是满分
+                    const familyScore = Math.max(0, Math.min(100, stats.family));
+                    const weightScore = Math.max(0, Math.min(100, (stats.weight - 110) / 60 * 100)); // 体重增加部分
 
-                    // === 单属性极端结局 ===
-                    // 赌神附体：超级富豪
-                    if (stats.money >= 6000) {
-                        triggerEnding(ENDINGS.GAMBLER);
-                        return;
-                    }
-                    // 干饭人总冠军：体重爆表
-                    if (stats.weight >= 150) {
-                        triggerEnding(ENDINGS.FOODIE);
-                        return;
-                    }
-                    // 全村公敌：有钱但得罪所有人
-                    if (stats.money >= 4000 && stats.family < 30) {
-                        triggerEnding(ENDINGS.PARIAH);
-                        return;
-                    }
-                    // 家族吉祥物：亲情满值
-                    if (stats.family >= 90) {
-                        triggerEnding(ENDINGS.MUMMY);
-                        return;
-                    }
-                    // 春节首富：普通有钱
-                    if (stats.money >= 4000) {
-                        triggerEnding(ENDINGS.TYCOON);
-                        return;
-                    }
-                    // 悟道飞升：精神突破天际
-                    if (stats.san >= 100) {
-                        triggerEnding(ENDINGS.NERD);
-                        return;
-                    }
+                    // 找出最高属性
+                    const maxScore = Math.max(sanScore, moneyScore, familyScore, weightScore);
+                    const secondMaxScore = [sanScore, moneyScore, familyScore, weightScore].sort((a,b) => b-a)[1];
 
-                    // === 平衡结局 ===
-                    // 六边形战士：完美平衡所有数值
-                    const isBalanced = stats.san >= 40 && stats.san <= 90 &&
-                                     stats.money >= 1000 && stats.money <= 4000 &&
-                                     stats.family >= 30 && stats.family <= 80 &&
-                                     stats.weight >= 110 && stats.weight <= 140;
+                    // 检查是否平衡（所有属性得分差异不超过20）
+                    const isBalanced = (Math.abs(sanScore - moneyScore) <= 20 &&
+                                       Math.abs(sanScore - familyScore) <= 20 &&
+                                       Math.abs(sanScore - weightScore) <= 20 &&
+                                       sanScore >= 40 && moneyScore >= 30 && familyScore >= 30);
+
                     if (isBalanced) {
+                        // 六边形战士：完美平衡
                         triggerEnding(ENDINGS.BALANCED);
                         return;
                     }
 
-                    // === 单属性失败结局（兜底）===
-                    if (stats.san <= 20) {
-                        triggerEnding(ENDINGS.INSANE);
-                        return;
-                    }
-                    if (stats.money <= 300) {
-                        triggerEnding(ENDINGS.BROKE);
-                        return;
-                    }
-                    if (stats.family <= 15) {
-                        triggerEnding(ENDINGS.DISOWNED);
+                    // 根据最高属性决定主结局类型
+                    if (moneyScore === maxScore && moneyScore >= 60) {
+                        // 金钱系结局
+                        if (familyScore <= 20) {
+                            triggerEnding(ENDINGS.LONELY_RICH); // 金光闪闪的孤儿
+                        } else if (sanScore <= 30) {
+                            triggerEnding(ENDINGS.RICH_SAD); // 富丧比
+                        } else if (moneyScore >= 85) {
+                            triggerEnding(ENDINGS.GAMBLER); // 赌神附体
+                        } else {
+                            triggerEnding(ENDINGS.TYCOON); // 春节首富
+                        }
                         return;
                     }
 
-                    // 默认结局
+                    if (familyScore === maxScore && familyScore >= 60) {
+                        // 亲情系结局
+                        if (moneyScore >= 50) {
+                            triggerEnding(ENDINGS.SOCIAL_KING); // 社交牛逼症
+                        } else if (moneyScore <= 20) {
+                            triggerEnding(ENDINGS.SLAVE); // 打工人永不屈服
+                        } else if (familyScore >= 85) {
+                            triggerEnding(ENDINGS.MUMMY); // 家族吉祥物
+                        } else {
+                            triggerEnding(ENDINGS.SOCIAL_KING); // 社交牛逼症（默认）
+                        }
+                        return;
+                    }
+
+                    if (sanScore === maxScore && sanScore >= 60) {
+                        // 精神系结局
+                        if (sanScore >= 85) {
+                            triggerEnding(ENDINGS.NERD); // 悟道飞升
+                        } else {
+                            triggerEnding(ENDINGS.SURVIVOR); // 平平无奇的胜利
+                        }
+                        return;
+                    }
+
+                    if (weightScore === maxScore && weightScore >= 60) {
+                        // 体重系结局
+                        triggerEnding(ENDINGS.FOODIE); // 干饭人总冠军
+                        return;
+                    }
+
+                    // 默认结局：平平无奇的胜利
                     triggerEnding(ENDINGS.SURVIVOR);
                     return;
                 }
