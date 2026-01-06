@@ -48,110 +48,374 @@
         const Share2 = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></IconWrapper>;
         const Check = ({ size }) => <IconWrapper className={`w-${size/4} h-${size/4}`}><polyline points="20 6 9 17 4 12"/></IconWrapper>;
 
-        // --- 游戏数据与配置 V1.1 ---
+        // --- 游戏数据与配置 V2.0 ---
         const INITIAL_STATS = {
-            san: 100,
-            money: 2500,
-            family: 60,
-            weight: 110,
+            san: 50,
+            money: 1500,
+            family: 40,
+            weight: 120,
         };
 
         const ENDINGS = {
-            INSANE: { title: "村口疯子", desc: "你的精神状态彻底崩溃。大年初一，你在村口情报中心（超市门口）当众表演了一套'科目三'，并试图教会村里的狗。现在的你是全村的传说。", color: "text-purple-400" },
-            BROKE: { title: "吃土还债", desc: "由于挥霍无度，你连回程的高铁票都买不起。你只能留在老家帮二舅种这一季的春玉米，顺便抵债。", color: "text-yellow-500" },
-            DISOWNED: { title: "家族除名", desc: "你的叛逆行为触怒了家族长老会。族谱上你的名字被涂黑，你被踢出了'相亲相爱一家人'微信群。", color: "text-red-500" },
-            FAT: { title: "甚至不像人", desc: "短短七天，你胖了30斤。回公司打卡时人脸识别失败，保安以为你是新来的食堂大厨，死活不让你进写字楼。", color: "text-orange-400" },
-            SURVIVOR: { title: "春节生存大师", desc: "不可思议！你不仅活着回到了工位，还保住了钱包和理智。你熟练掌握了'糊弄学'与'反向画饼'，建议原地出版《春节生存指南》。", color: "text-green-400" },
+            INSANE: { title: "村口传说人物", desc: "你的精神状态彻底崩溃。大年初一，你在村口超市门口当众表演科目三，被二舅拍成抖音，播放量100万+。现在全村人都认识你了！", color: "text-purple-400" },
+            BROKE: { title: "负债累累打工人", desc: "你连回城的高铁票都买不起。只能留在老家帮二舅放羊抵债。朋友圈发了《我在北方的风雪里放羊》，获赞200。", color: "text-yellow-500" },
+            DISOWNED: { title: "家族反面教材", desc: "你的叛逆行为触怒了家族长老会。族谱上你的名字被涂黑，被踢出'相亲相爱一家人'群。成了亲戚教育孩子的反面教材。", color: "text-red-500" },
+            FAT: { title: "人类无法识别", desc: "短短七天，你胖了30斤。回公司打卡时人脸识别失败，保安以为你是来应聘食堂大厨的，死活不让你进写字楼。", color: "text-orange-400" },
+            TYCOON: { title: "春节首富", desc: "你靠打麻将连赢三天，收的红包比发的多十倍。表弟表妹们纷纷改口叫你'富豪哥'。你豪掷千金买了一等座，在朋友圈晒了七张高铁照片。", color: "text-yellow-300" },
+            MUMMY: { title: "家族吉祥物", desc: "你用完美的'马屁功'征服了所有亲戚。三姑婆要把女儿嫁给你，五舅要收你当干儿子。明年春节你会更忙，建议提前请假。", color: "text-pink-400" },
+            NERD: { title: "悟道飞升", desc: "在催婚攀比的重压下，你的精神突破了人类极限。大年初五你突然顿悟，决定留在老家开悟道馆。法号'春节'，专治春节焦虑症。", color: "text-cyan-400" },
+            PARIAH: { title: "全村公敌", desc: "你在麻将桌上把亲戚的钱都赢光了。现在全村人看见你都绕道走，连村口的狗都不叫你了。你赢了钱，输了亲情，输了人生。", color: "text-gray-500" },
+            RICH_SAD: { title: "富丧比", desc: "你赚了不少钱，但精神状态崩溃了。你在家族群发了'有钱但很痛苦'的朋友圈，被亲戚们说'凡尔赛'。有钱人的痛苦，凡人根本不懂。", color: "text-amber-400" },
+            LONELY_RICH: { title: "金光闪闪的孤儿", desc: "你赚了大钱但六亲不认。亲戚们在背后议论：'这孩子冷血的，只认钱不认人'。你坐在钱堆上，感到前所未有的孤独。", color: "text-blue-400" },
+            SOCIAL_KING: { title: "社交牛逼症", desc: "你在春节期间社交表现满分，亲戚们都夸你会来事。妈妈连续三天在朋友圈晒你，配文'我家的孩子最优秀'。虽然有点虚，但爽！", color: "text-green-400" },
+            SLAVE: { title: "打工人永不屈服", desc: "你像个永动机一样帮家里干活、做饭、洗衣服。亲戚们夸你'真孝顺'，你内心：我只是不想听唠叨罢了。春节就是一场大型劳动节。", color: "text-indigo-400" },
+            GAMBLER: { title: "赌神附体", desc: "你连续七天打麻将，赢得盆满钵满。但你的眼睛红了，背也驼了。妈妈说：'再打下去，你就要成职业赌神了'。", color: "text-red-400" },
+            FOODIE: { title: "干饭人总冠军", desc: "你一路狂吃，体重飙升。亲戚们说你'能吃是福'，你也这么安慰自己。回公司时体重秤坏了，你把它当成了吉兆。", color: "text-orange-500" },
+            SURVIVOR: { title: "平平无奇的胜利", desc: "你像个魔术师一样完美平衡了所有因素。既没得罪人，钱包也没空，精神还算正常。这就是传说中的'春节生存艺术'，建议出书！", color: "text-emerald-400" },
+            BALANCED: { title: "六边形战士", desc: "各项数值都维持在黄金区间！你不卑不亢，有礼有节，进退有度。亲戚们都挑不出你的毛病，称你为'春节生存教科书'。", color: "text-cyan-300" },
+            FAILURE: { title: "全面崩溃", desc: "精神、金钱、亲情、体重全部失控。大年初七凌晨你偷偷逃回城市，换了手机号。春节？那是什么？能吃吗？", color: "text-red-600" }
         };
 
-        const STORY_EVENTS = [
-            {
-                day: "腊月廿八",
-                title: "春运大迁徙",
-                desc: "12306开售即秒空，你盯着灰色的'候补'按钮陷入沉思。此时黄牛发来了消息。",
-                options: [
-                { text: "含泪加钱找黄牛 (￥-400)", effect: { money: -400, san: 5 }, result: "花了冤枉钱，但至少能坐着回去。虽然旁边的大叔一直在外放抖音。" },
-                { text: "硬座硬抗12小时 (精神-25)", effect: { san: -25, money: 0 }, result: "你的腰仿佛断了，精神状态狂掉。半夜你甚至产生了幻觉，觉得自己在坐过山车。" },
-                { text: "拼老乡的黑车 (钱-200, 体重-2)", effect: { money: -200, weight: -2 }, result: "司机为了省油不开空调，你冻得瑟瑟发抖，消耗了大量卡路里。" }
-                ]
-            },
-            {
-                day: "腊月廿九",
-                title: "进门大考",
-                desc: "刚进家门，妈妈上下打量了你一眼，眼神犀利：'怎么又瘦了/胖了？' '有对象没？'",
-                options: [
-                { text: "立刻开启夸夸模式 (亲情+15)", effect: { family: 15, san: -5 }, result: "你违心地夸赞妈妈烫的'爆炸头'真时尚。家庭地位暂时安全。" },
-                { text: "沉默是金，直接瘫倒 (亲情-10)", effect: { family: -10, san: 5 }, result: "你妈骂骂咧咧地去热饭了，虽然挨骂，但躺着真爽。" },
-                { text: "掏出给爸妈的红包 (钱-1000)", effect: { money: -1000, family: 30 }, result: "钞能力发动！此时此刻，你就是这个家最尊贵的客人。" }
-                ]
-            },
-            {
-                day: "除夕",
-                title: "年夜饭修罗场",
-                desc: "七大姑八大姨齐聚一堂。大姨夹了一块大肥肉给你，随口问道：'现在一个月挣多少啊？'",
-                options: [
-                { text: "如实相告 (精神-10)", effect: { san: -10, family: -5 }, result: "你说出了真实工资。空气突然安静，二舅露出了'我就知道你混得不行'的微笑。" },
-                { text: "吹牛：年薪百万 (精神+10, 风险)", effect: { san: 10, family: 10 }, result: "全场震惊，纷纷给你敬酒。但代价是表弟立马过来找你借钱买皮肤。" },
-                { text: "吃掉肥肉，转移话题 (体重+5)", effect: { weight: 5, family: 5 }, result: "你吞下了那块油腻的肥肉，满嘴流油地称赞'真香'，成功堵住了大姨的嘴。" }
-                ]
-            },
-            {
-                day: "大年初一",
-                title: "熊孩子入侵",
-                desc: "清晨7点，房门被暴力撞开。三个侄子侄女冲进来跳上你的床：'起床发红包啦！'",
-                options: [
-                { text: "死守被窝 (精神-20)", effect: { san: -20, family: -5 }, result: "你在被窝里遭受了物理攻击（踩踏）和魔法攻击（尖叫），精神状态濒临崩溃。" },
-                { text: "破财免灾 (钱-800)", effect: { money: -800, family: 15 }, result: "你含泪发了三个大红包。孩子们拿着钱跑了，世界终于清静了。" },
-                { text: "祸水东引 (口才判定)", effect: { family: -10, san: 5 }, result: "你骗他们说：'二舅那里的红包更大！' 孩子们呼啸而去，二舅对你怒目而视。" }
-                ]
-            },
-            {
-                day: "大年初二",
-                title: "相亲局",
-                desc: "被骗去'喝茶'，结果对面坐着村头王媒婆介绍的'优质对象'，对方张口就是'彩礼'和'三胎'。",
-                options: [
-                { text: "发疯文学劝退 (精神+20)", effect: { san: 20, family: -20 }, result: "你问对方'生孩子能报销吗？能替我上班吗？'，对方骂骂咧咧地走了。" },
-                { text: "礼貌敷衍加微信 (精神-10)", effect: { san: -10, family: 5 }, result: "加了微信，变成了朋友圈的点赞之交，维持了表面的体面。" },
-                { text: "疯狂点菜吃回本 (钱-100, 体重+4)", effect: { money: -100, weight: 4 }, result: "既然来了就别亏待嘴。你吃了三人份的点心，对方看你的眼神像看饭桶。" }
-                ]
-            },
-            {
-                day: "大年初四",
-                title: "同学聚会",
-                desc: "曾经的班花班草，如今有的秃顶有的发福。班长正在炫耀他的大G，气氛尴尬。",
-                options: [
-                { text: "埋头苦吃 (体重+5)", effect: { weight: 5, san: 5 }, result: "你默默吃了三盘酱肘子，快乐是自己的，脂肪也是。" },
-                { text: "推销保险 (精神-5)", effect: { san: -5, money: 0 }, result: "为了避免尴尬，你开始给老同学推销保险，成功让所有人远离了你。" },
-                { text: "凡尔赛发言 (精神+15)", effect: { san: 15, family: 0 }, result: "你淡淡地说：'大G太费油，还是我的共享单车环保'。全场陷入死一般的寂静。" }
-                ]
-            },
-            {
-                day: "大年初六",
-                title: "返程前的馈赠",
-                desc: "假期余额不足。爸妈开始往你行李箱里塞东西：腊肉、活鸡、甚至还有两桶油。",
-                options: [
-                { text: "照单全收 (体重+5)", effect: { weight: 5, family: 10 }, result: "你背着比你还重的特产，感觉像是一个逃荒的难民，但爸妈很开心。" },
-                { text: "极力拒绝 (亲情-15)", effect: { family: -15, money: 0 }, result: "妈妈觉得你嫌弃家里的东西，抹起了眼泪，这让你良心不安。" },
-                { text: "偷偷叫快递 (钱-200)", effect: { money: -200, family: 5 }, result: "你花巨资叫了顺丰冷链。箱子轻了，钱包也轻了。" }
-                ]
-            },
-            {
-                day: "大年初七",
-                title: "开工大吉",
-                desc: "闹钟响了，该回大厂搬砖了。看着镜子里的自己，你决定...",
-                options: [
-                { text: "带上痛苦面具上班 (精神-20)", effect: { san: -20, money: 2000 }, result: "开工大吉，虽然心在滴血，但为了那200块的开工利是，忍了！" },
-                { text: "请病假再苟一天 (钱-300)", effect: { money: -300, san: 10 }, result: "全勤奖没了，工资扣了，但在出租屋躺平的一天是无价的。" }
-                ]
-            }
-        ];
+        // 每天的事件库，每次游戏随机抽取
+        const DAILY_EVENTS = {
+            "腊月廿八": [
+                {
+                    title: "春运大作战",
+                    desc: "12306开售即秒空，你盯着灰色的'候补'按钮陷入沉思。黄牛发来消息：'兄弟，要票吗？'",
+                    options: [
+                    { text: "含泪加钱找黄牛", effect: { money: -400, san: 15 }, result: "花了冤枉钱，但至少坐着舒服。旁边大叔外放抖音刷了一路，你学会了三首DJ神曲。" },
+                    { text: "硬座硬抗，当特种兵", effect: { san: -20, money: 0 }, result: "你的腰仿佛断了，精神状态微妙。但你在硬座上认识了五个老乡，加了个'相亲互助群'。" },
+                    { text: "拼老乡黑车，省一半", effect: { money: -200, weight: -3, family: 5 }, result: "司机是你二舅的邻居，一路聊得很投机。到家后二舅说：'这孩子会来事儿！'" }
+                    ]
+                },
+                {
+                    title: "抢票玄学现场",
+                    desc: "你在小红书上看到各种抢票攻略：'八字合、五行定、转发锦鲤赢大奖'...",
+                    options: [
+                    { text: "购买加速包（智商税）", effect: { money: -300, san: 10 }, result: "花了300买加速包，虽然根本不知道有没有用，但花钱买个心理安慰，值了！" },
+                    { text: "发朋友圈乞讨加速", effect: { family: 10, san: 5 }, result: "发朋友圈求助，五个同学帮你点加速。虽然没抢到票，但你收获了'人缘好'的虚名。" },
+                    { text: "一怒之下买机票", effect: { money: -800, san: 20 }, result: "你一咬牙买了机票。两小时就到家，在高铁上挤成沙丁鱼的朋友们纷纷点赞：" }
+                    ]
+                },
+                {
+                    title: "拼车遇到狠人",
+                    desc: "老乡群里有人发拼车：'全程高速不堵车，司机技术稳如老狗，可带宠物！'",
+                    options: [
+                    { text: "盲上，赌一把人品", effect: { money: -300, family: 8, san: 5 }, result: "司机是你初中同桌，一路聊得很投机。你才知道：原来当年他追你没追上，现在成了网约车司机..." },
+                    { text: "怂了，还是高铁安全", effect: { san: -5 }, result: "你担心安全问题，最后还是坐了高铁。虽然安全，但你在朋友圈看到拼车的人已经到家晒火锅了。" },
+                    { text: "拉上怨种朋友一起", effect: { money: -250, family: 5, san: 10 }, result: "你拉上隔壁村发小一起，路上斗地主赢了他50块。友情的小船，说翻就翻。" }
+                    ]
+                }
+            ],
+            "腊月廿九": [
+                {
+                    title: "进门就要被盘",
+                    desc: "刚进家门，妈妈开启审问模式：'怎么又瘦了/胖了？''工资多少了？''有对象没？''隔壁小明二胎了'",
+                    options: [
+                    { text: "开启马屁模式", effect: { family: 15, san: 5 }, result: "你违心地夸赞妈妈烫的头发'很有韩流范儿'。妈妈开心得给你煮了碗面，你自己觉得这碗面里全是演技的味道。" },
+                    { text: "装死，直接躺平", effect: { family: -10, san: 15 }, result: "你妈骂骂咧咧地去热饭了。虽然挨骂，但躺在床上刷手机的那一刻，你觉得：这才是回家的意义！" },
+                    { text: "钞能力秒杀全场", effect: { money: -1000, family: 30, san: 5 }, result: "你掏出给爸妈的大红包。妈妈立马转怒为喜，在家族群连发三条朋友圈炫耀。钱果然能通神！" }
+                    ]
+                },
+                {
+                    title: "家族群讨伐大会",
+                    desc: "刚进家门还没坐下，手机就震个不停。家族群里40个人等你报平安，七大姑八大姨开始'云盘问'。",
+                    options: [
+                    { text: "发定位保平安", effect: { family: 8, san: 5 }, result: "群里一片点赞，三姑婆秒回：'晚上来吃饭，给你介绍对象'。你暗叫不好，但为时已晚..." },
+                    { text: "装没看到，手机静音", effect: { san: 10, family: -5 }, result: "你关掉手机专心陪爸妈。群里有人嘀咕：'这孩子架子真大，连群消息都不回'。" },
+                    { text: "发红包炸鱼塘", effect: { money: -200, family: 20, san: 8 }, result: "200块分成50个红包，瞬间刷屏。大家都夸你'大气！'你用200块买来了清静，血赚！" }
+                    ]
+                },
+                {
+                    title: "邻居大妈的八卦时间",
+                    desc: "隔壁王大妈听说你回来了，拿着瓜子来串门：'哎哟，听说你在大厂上班？一个月能挣多少啊？'",
+                    options: [
+                    { text: "硬着头皮聊", effect: { family: 10, san: -5 }, result: "你聊了两个小时家常，嘴皮子都磨破了。王大妈到处夸你'这孩子懂礼貌，就是不太会说话'。" },
+                    { text: "假装接电话逃跑", effect: { san: 5, family: -5 }, result: "你假装老板有急事找你。王大妈失望地走了，但你听到她嘀咕：'这孩子咋跟坐牢似的回来就忙着工作'" },
+                    { text: "用零食堵住她的嘴", effect: { money: -100, family: 15, san: 5 }, result: "你把路上买的零食送给王大妈。她乐得合不拢嘴：'哎哟这孩子真孝顺'。用100块换个清净，值！" }
+                    ]
+                }
+            ],
+            "除夕": [
+                {
+                    title: "年夜饭修罗场",
+                    desc: "七大姑八大姨齐聚一堂。大姨夹了一块大肥肉给你，眼神犀利：'来，姨给你夹块肉。对了，现在工资多少了？'",
+                    options: [
+                    { text: "老实交代工资", effect: { san: -5, family: 10 }, result: "你说出了真实工资。二舅露出'我就知道你混得一般'的微笑，大姨说'还行还行，能养活自己就行'。你心里一万只草泥马奔腾而过。" },
+                    { text: "开始吹牛：年薪百万", effect: { san: 15, family: 5 }, result: "全场震惊，纷纷给你敬酒。你享受了一把众星捧月的感觉，但知道迟早要穿帮。算了，装X一时爽，一直装一直爽！" },
+                    { text: "吃掉肥肉转移话题", effect: { weight: 5, family: 5, san: 5 }, result: "你吞下了那块油腻的肥肉，满嘴流油地夸'真香！'成功堵住了大姨的嘴。虽然胖了，但躲过一劫真爽！" }
+                    ]
+                },
+                {
+                    title: "贴春联翻车现场",
+                    desc: "爸爸叫你去贴春联，你踩在凳子上手忙脚乱。妈妈在旁边指导：'歪了歪了！高了高了！你是不是傻？'",
+                    options: [
+                    { text: "认真贴，贴到完美", effect: { family: 10, san: -5 }, result: "你贴得整整齐齐。爸爸满意地点头，邻居路过夸你'这孩子手巧'。只有你知道贴了八遍才贴好。" },
+                    { text: "随便贴贴，主打一个佛系", effect: { san: 5, family: -5 }, result: "你贴得歪七扭八。妈妈叹气：'算了算了，这样也有年味'。你内心：这叫抽象艺术，你们不懂。" },
+                    { text: "花钱请人，钞能力解决", effect: { money: -200, family: 5, san: 10 }, result: "花了200找专业师傅。贴得又快又好，你还能在旁边指挥。妈妈夸你'会过日子'，你心里：这叫会花钱！" }
+                    ]
+                },
+                {
+                    title: "厨房打杂工",
+                    desc: "厨房里忙得不可开交，妈妈喊你去帮忙：'别玩手机了！快来剥蒜！'",
+                    options: [
+                    { text: "积极表现当个好孩子", effect: { family: 15, san: -8, weight: -2 }, result: "你忙活一下午，瘦了两斤。妈妈感动地说：'孩子终于长大了'。你内心：我只是为了少听两句唠叨..." },
+                    { text: "象征性帮忙划水", effect: { family: 5, san: 5 }, result: "你洗了三个碗就摸鱼了。妈妈说：'算了，你也别添乱了'。你内心：这就是我想要的效果！" },
+                    { text: "躺平看剧当咸鱼", effect: { san: 10, family: -8 }, result: "你在客厅等吃。妈妈一边炒菜一边骂你懒。你内心：骂吧骂吧，我听不见，反正有肉吃就行。" }
+                    ]
+                }
+            ],
+            "除夕夜": [
+                {
+                    title: "春晚尴尬时刻",
+                    desc: "全家围坐看春晚，小品尴尬得让人想钻地。爸爸突然cue你：'你不是在大厂吗？来个才艺！'",
+                    options: [
+                    { text: "当场背诵公司OKR", effect: { san: 10, family: -5 }, result: "你声情并茂地背诵了三个季度的OKR。全家人一脸懵圈，奶奶鼓掌：'这孩子有出息，说的啥都听不懂'。" },
+                    { text: "打开手机跳科目三", effect: { san: 20, family: -5 }, result: "你在客厅跳起了科目三。妈妈捂脸：'这孩子是不是在外面工作压力太大了'。二舅拿出手机开始录像，说要发抖音。" },
+                    { text: "假装上厕所逃跑", effect: { san: 10, family: 5 }, result: "你钻进厕所刷了两个小时手机。出来时妈妈给你留了水果，还夸你'懂事不添乱'。这就是成年人的生存智慧！" }
+                    ]
+                },
+                {
+                    title: "家族群抢红包大战",
+                    desc: "家族群里开始疯狂发红包，手慢无！你说：'这是过年唯一的娱乐活动了'",
+                    options: [
+                    { text: "疯狂点击，手指都要断了", effect: { money: 100, family: 5, san: 8 }, result: "你抢了20个，运气王一次！虽然只有100块，但抢到红包的快感让你忘记了生活的艰辛..." },
+                    { text: "只抢长辈的，有原则", effect: { money: 50, family: 10, san: 5 }, result: "你只抢长辈发的红包。三姑婆夸你：'这孩子有礼貌，知道尊老爱幼'。你内心：其实我只是怕抢多了小辈会恨我..." },
+                    { text: "反手发个大的，装X", effect: { money: -300, family: 25, san: 10 }, result: "你发了个200的拼手气。群里一片感谢和跪舔。你享受了一把当榜一的感觉，虽然钱包在滴血。" }
+                    ]
+                },
+                {
+                    title: "守岁极限挑战",
+                    desc: "零点过后，你撑着困意和家人一起守岁。妈妈说：'年轻人不能睡，要守到天亮才吉利'",
+                    options: [
+                    { text: "硬撑到天亮当卷王", effect: { san: -15, family: 20 }, result: "你顶着熊猫眼撑到了天亮。奶奶感动得塞给你压岁钱：'这孩子真孝顺'。你内心：我只是为了钱..." },
+                    { text: "十二点就睡，真香", effect: { san: 10, family: 5 }, result: "你实在撑不住，十二点就睡了。爸妈理解你：'现在的年轻人，工作压力大，理解理解'。" },
+                    { text: "陪妈妈聊八卦", effect: { san: -10, family: 25 }, result: "你和妈妈聊了一夜。她说了很多年轻时的故事，包括你爸当年的糗事。你内心：原来爸爸年轻时候也是个二货..." }
+                    ]
+                }
+            ],
+            "大年初一": [
+                {
+                    title: "熊孩子袭击事件",
+                    desc: "清晨7点，房门被暴力撞开。三个侄子侄女冲进来跳上你的床：'起床发红包啦！'",
+                    options: [
+                    { text: "死守被窝，拒绝起床", effect: { san: -15, family: -8, weight: -2 }, result: "你在被窝里遭受了踩踏和尖叫攻击。不过被折腾得没吃早饭，瘦了两斤。这也算是因祸得福？" },
+                    { text: "花钱买清静", effect: { money: -800, family: 20, san: 10 }, result: "你含泪发了三个大红包。孩子们拿着钱跑了，世界终于清静了。你觉得这800块花得太值了！" },
+                    { text: "打开王者荣耀，收买人心", effect: { san: 15, family: 10 }, result: "你打开游戏，孩子们瞬间安静。你成了'最会玩的大哥哥/姐姐'。孩子们承诺以后不吵你睡觉！" }
+                    ]
+                },
+                {
+                    title: "拜年马拉松第一天",
+                    desc: "大年初一，你跟着爸妈开始挨家挨户拜年。你说：'这是我最害怕的环节'",
+                    options: [
+                    { text: "全程营业式假笑", effect: { family: 20, san: -15, money: 300 }, result: "你笑容满面地拜了一天年，脸部肌肉都僵硬了。但收到的红包总额让你觉得：这些假笑都是值得的！" },
+                    { text: "适度表演，保存实力", effect: { family: 10, san: 5, money: 200 }, result: "你只在长辈面前积极。红包收得一般，但至少精神还正常，没有当场去世。" },
+                    { text: "假装头疼在家躺平", effect: { san: 10, family: -15, money: 100 }, result: "你假装头疼没去。妈妈帮你拜了，但你在家族群被点名批评。有人说：'这孩子是不是看不起亲戚'？" }
+                    ]
+                },
+                {
+                    title: "大伯家的豪华宴席",
+                    desc: "大伯家办了三大桌，请全家族吃饭。你说：'又要进行社交表演了'",
+                    options: [
+                    { text: "主动敬酒当社牛", effect: { family: 15, san: -10, weight: 3 }, result: "你挨桌敬酒，喝得微醺。大伯拍着肩膀夸你：'这孩子能喝！以后有出息！'你内心：我只是想活着..." },
+                    { text: "找个角落埋头苦吃", effect: { san: 10, weight: 5 }, result: "你默默吃了三盘菜。虽然被亲戚们说不合群，但美食当前谁管他们？你吃得很开心！" },
+                    { text: "躲厨房当洗碗工", effect: { family: 20, san: 5, weight: -2 }, result: "你在厨房帮忙端菜。大娘夸你勤快，偷偷给你塞了个大鸡腿。你内心：还是厨房安全，没有催婚..." }
+                    ]
+                }
+            ],
+            "大年初二": [
+                {
+                    title: "相亲翻车现场",
+                    desc: "被骗去'喝茶'，结果对面坐着王媒婆介绍的'优质对象'。对方：'彩礼38万8，可以分期，要生三胎，你会做饭吗？'",
+                    options: [
+                    { text: "发疯文学劝退", effect: { san: 20, family: -15 }, result: "你问对方'生孩子能报销吗？能替我上班吗？' 对方吓得落荒而逃。虽然得罪了媒婆，但你爽翻了！" },
+                    { text: "礼貌敷衍，加个微信", effect: { san: 5, family: 10 }, result: "你们加了微信，但对方头像是个微商。你屏蔽了朋友圈，维持表面和平。三姑婆夸你会来事。" },
+                    { text: "疯狂点菜吃回本", effect: { money: -100, weight: 5, san: 10 }, result: "你点了三人份的菜。虽然对方看你的眼神像看饭桶，但美食当前，你吃得很开心！" }
+                    ]
+                },
+                {
+                    title: "回娘家（外婆家）",
+                    desc: "按照习俗，今天是回娘家的日子。妈妈说：'你外婆想死你了，还说要给你包红包'",
+                    options: [
+                    { text: "积极陪同当乖孙", effect: { family: 15, san: -5, money: 200 }, result: "你跟着妈妈回外婆家。外婆见了你眼泪都下来了，塞给你压岁钱：'买点好吃的'。你内心：我又不是孩子了..." },
+                    { text: "假装工作要忙", effect: { san: 5, family: -10 }, result: "你假装老板有急事。妈妈一个人去了，回来有点不开心。你在家族群里发了红包补救。" },
+                    { text: "提前到达刷好感", effect: { family: 20, san: -10, weight: -2 }, result: "你早早就去外婆家帮忙。外婆感动得到处夸你，你成了'别人家的孩子'模板。" }
+                    ]
+                },
+                {
+                    title: "二姨的麻将局",
+                    desc: "二姨家支起了麻将桌，说：'三缺一，来来来！' 你内心：'我的钱包在颤抖'",
+                    options: [
+                    { text: "上桌开战，赢钱要紧", effect: { money: 300, family: -5, san: 10 }, result: "你赢了300！虽然二姨脸色不好，但你心想：这钱是我凭实力赢的！" },
+                    { text: "围观当军师", effect: { family: 5, san: 5 }, result: "你在旁边看，偶尔指点。大家说你是'军师'。你内心：这样既能参与又不用输钱，完美！" },
+                    { text: "假装不会打", effect: { san: -5 }, result: "你说不会打，成功逃避。虽然有点不甘心，但想到能保住钱包，你释然了。" }
+                    ]
+                }
+            ],
+            "大年初三": [
+                {
+                    title: "麻将桌风云再起",
+                    desc: "三姑家开起了大赌局。你被强行拉上桌，对面是'麻将皇后'二姨，旁边是'算盘精'四舅。",
+                    options: [
+                    { text: "认真打，赢光他们", effect: { money: 2000, family: -25, san: 15 }, result: "你大杀四方，赢了2000块！虽然亲戚们脸色比锅底还黑，但你爽翻了！这就是实力！" },
+                    { text: "故意输，当个乖宝宝", effect: { money: -800, family: 25, san: 10 }, result: "你配合演戏输了。三姑私下塞给你500：'孩子，拿着买点好吃的'。血赚！这波不亏！" },
+                    { text: "边打边教表弟", effect: { money: 200, family: 15, san: 5 }, result: "你一边打一边教表弟。三姑夸你会带人，表弟说你是'最好的表哥/姐'。一举两得！" }
+                    ]
+                },
+                {
+                    title: "庙会人山人海",
+                    desc: "镇上的庙会今天开始，人挤人，你说：'这比早高峰的地铁还恐怖'",
+                    options: [
+                    { text: "硬着头皮去凑热闹", effect: { san: 10, weight: -3, family: 5, money: -200 }, result: "你挤了一下午，买了各种小吃。虽然花了钱，但你拍了很多照片发朋友圈，收获了无数点赞。" },
+                    { text: "在家躺平当咸鱼", effect: { san: 5, family: -5 }, result: "你在家躺了一天。妈妈说你懒，但你觉得：这就是春节的正确打开方式。" },
+                    { text: "约发小一起逛庙会", effect: { san: 15, family: 5, money: -300 }, result: "你约上发小一起逛，吐槽工作和生活。聊了聊近况，你们发现：原来大家都是怨种..." }
+                    ]
+                },
+                {
+                    title: "远房亲戚突然袭击",
+                    desc: "远房表亲突然来访，带着一堆不知名的礼物。你说：'这是谁？我认识吗？'",
+                    options: [
+                    { text: "硬着头皮热情接待", effect: { family: 10, san: -10, money: -200 }, result: "你请吃饭又买礼物。虽然破费，但妈妈夸你'懂人情世故'。你内心：我是为了在妈妈面前表现..." },
+                    { text: "礼貌敷衍，快速结束", effect: { family: 5, san: 5, money: -100 }, result: "你泡茶招待，聊了一会儿就假装有工作。对方也识趣地说：'那不打扰了'。" },
+                    { text: "假装不在家成功逃脱", effect: { san: 5, family: -10 }, result: "你假装出门办事。妈妈回来埋怨你不懂事。但你内心：我成功躲过一劫，爽！" }
+                    ]
+                }
+            ],
+            "大年初四": [
+                {
+                    title: "同学聚会",
+                    desc: "曾经的班花班草，如今有的秃顶有的发福。班长正在炫耀他的大G，气氛尴尬。",
+                    options: [
+                    { text: "埋头苦吃", effect: { weight: 5, san: 10 }, result: "你默默吃了三盘酱肘子。虽然班长翻白眼，但美食当前，你很满足！" },
+                    { text: "倾听同学故事", effect: { san: 15, family: 5 }, result: "你安静地听大家吹牛。大家都夸你成熟稳重，有人还加你微信。" },
+                    { text: "凡尔赛发言", effect: { san: 20 }, result: "你说'大G太费油，还是共享单车环保'。全场死寂，但你暗爽得很！" }
+                    ]
+                },
+                {
+                    title: "打牌消遣",
+                    desc: "表姐组了个扑克局，喊你过去凑人数。",
+                    options: [
+                    { text: "参加打牌", effect: { money: 200, family: 8, san: 12 }, result: "你赢了200！表姐说下次再约，你成了牌局常客。" },
+                    { text: "围观加油", effect: { family: 5, san: 8 }, result: "你在旁边看，偶尔指点。大家觉得气氛不错。" },
+                    { text: "拒绝邀请", effect: { san: 5, family: -5 }, result: "你说累了想休息。表姐有点失望，但也没勉强。" }
+                    ]
+                },
+                {
+                    title: "网购年货",
+                    desc: "趁着春节不打烊，你在淘宝上疯狂下单。",
+                    options: [
+                    { text: "疯狂购物", effect: { money: -1000, san: 20, weight: 2 }, result: "买了一堆东西。虽然花了钱，但拆快递的时候真爽！" },
+                    { text: "理性消费", effect: { money: -300, san: 10 }, result: "只买了必需品。你觉得自己很克制，值得表扬。" },
+                    { text: "先加购物车", effect: { san: 5, money: -100 }, result: "你加了满满购物车，但只下单了几样。购物欲得到了满足。" }
+                    ]
+                }
+            ],
+            "大年初五": [
+                {
+                    title: "拜年马拉松",
+                    desc: "今天要拜访七大姑八大姨，每家都要送礼、寒暄、被催婚。你的腿已经迈不动了。",
+                    options: [
+                    { text: "全勤打卡", effect: { san: -20, family: 30, money: 500 }, result: "你跑遍了15家亲戚。虽然累，但收到的红包总额惊人！" },
+                    { text: "战略性逃课", effect: { family: -10, san: 15 }, result: "你只去了三家就溜了。虽然有人不满，但你用时间打了个盹。" },
+                    { text: "网购礼物凑数", effect: { money: -600, family: 10, san: 5 }, result: "你在淘宝买了礼盒。虽然花了钱，但省了体力。" }
+                    ]
+                },
+                {
+                    title: "迎财神",
+                    desc: "正月初五迎财神，家里要放鞭炮、吃饺子。",
+                    options: [
+                    { text: "积极参与", effect: { family: 15, san: 10, money: -200 }, result: "你买了鞭炮，帮着包饺子。全家其乐融融。" },
+                    { text: "象征性参与", effect: { family: 8, san: 5 }, result: "你吃了几个饺子就算参与了。大家也不勉强你。" },
+                    { text: "完全不在意", effect: { san: 15, family: -10 }, result: "你对这些习俗不感冒。妈妈说你忘了根本。" }
+                    ]
+                },
+                {
+                    title: "KTV狂欢",
+                    desc: "表弟提议去KTV唱歌，家族里的年轻人纷纷响应。",
+                    options: [
+                    { text: "热情参加", effect: { san: 20, family: 10, money: -200 }, result: "你唱了三小时，嗓子都哑了。但释放了压力，爽！" },
+                    { text: "礼貌拒绝", effect: { san: 5, family: 5 }, result: "你说不太舒服，在家休息。大家理解你的选择。" },
+                    { text: "去但只听不唱", effect: { san: 12, family: 8, money: -100 }, result: "你去了KTV，但一直在鼓掌。大家觉得你是好听众。" }
+                    ]
+                }
+            ],
+            "大年初六": [
+                {
+                    title: "返程前的馈赠",
+                    desc: "假期余额不足。爸妈开始往你行李箱里塞东西：腊肉、活鸡、甚至还有两桶油。",
+                    options: [
+                    { text: "照单全收", effect: { weight: 5, family: 15, san: 5 }, result: "你背着比你还重的特产。虽然累，但妈妈开心得给你包了饺子。" },
+                    { text: "精简挑选", effect: { family: 5, san: 10 }, result: "你机智地只选了最喜欢的腊肉和辣酱。妈妈也夸你会过日子。" },
+                    { text: "偷偷叫快递", effect: { money: -200, family: 5, san: 15 }, result: "你花巨资叫了顺丰冷链。箱子轻了，妈妈开心，你也开心。" }
+                    ]
+                },
+                {
+                    title: "告别聚餐",
+                    desc: "临走前，家里组织了一次告别聚餐。",
+                    options: [
+                    { text: "积极张罗", effect: { family: 20, san: -10, money: -400 }, result: "你订了餐厅，请了所有亲戚。大家夸你孝顺懂事。" },
+                    { text: "随大流", effect: { family: 10, san: 5, money: -200 }, result: "你参与了聚餐，AA制付了钱。大家满意，你也还承受得起。" },
+                    { text: "已经走了", effect: { san: 10, family: -5 }, result: "你今天一早就走了。妈妈说你赶得急，但也没怪你。" }
+                    ]
+                },
+                {
+                    title: "整理行李",
+                    desc: "明天就要走了，你开始收拾行李。",
+                    options: [
+                    { text: "认真整理", effect: { san: 5, family: 10 }, result: "你把东西整理得井井有条。妈妈夸你会过日子。" },
+                        { text: "胡乱塞一通", effect: { san: 10 }, result: "你把东西胡乱塞进箱子。反正能带走的都带走。" },
+                    { text: "让妈妈帮忙", effect: { family: 15, san: -5 }, result: "妈妈帮你收拾，唠叨了一下午。但你啥心没操。" }
+                    ]
+                }
+            ],
+            "大年初七": [
+                {
+                    title: "开工大吉",
+                    desc: "闹钟响了，该回大厂搬砖了。看着镜子里的自己，你决定...",
+                    options: [
+                    { text: "带上痛苦面具上班", effect: { san: -15, money: 2500 }, result: "开工大吉！虽然痛苦，但2500块的开工利是真金白银。" },
+                    { text: "请病假再苟一天", effect: { money: -300, san: 20 }, result: "全勤奖没了，但在出租屋躺平的一天是无价的！" },
+                    { text: "直接提离职", effect: { san: 30, money: -500 }, result: "你想通了，当场提离职！虽然损失工资，但你前所未有地自由！" }
+                    ]
+                },
+                {
+                    title: "最后一顿饭",
+                    desc: "临走前最后一顿家里的饭，妈妈做了你爱吃的菜。",
+                    options: [
+                    { text: "大吃一顿", effect: { weight: 3, san: 10, family: 10 }, result: "你吃了很多，妈妈笑着看你吃，眼角有点湿润。" },
+                    { text: "尝尝就好", effect: { san: 5, family: 5 }, result: "你尝了几口就放下筷子。妈妈说你胃口小了。" },
+                    { text: "打包带走", effect: { family: 15, san: 5, weight: 2 }, result: "你让妈妈打包了一些。路上吃，家的味道延续。" }
+                    ]
+                },
+                {
+                    title: "告别时刻",
+                    desc: "该走了，爸妈送你到村口。",
+                    options: [
+                    { text: "依依不舍", effect: { family: 20, san: -10 }, result: "你和爸妈拥抱告别，差点哭了。村口的人都说你孝顺。" },
+                    { text: "淡定告别", effect: { family: 10, san: 5 }, result: "你和爸妈挥手告别。虽然不舍，但你表现得很坚强。" },
+                    { text: "潇洒离去", effect: { san: 15, family: 5 }, result: "你头也不回地走了。你觉得很快会回来的，不用那么伤感。" }
+                    ]
+                }
+            ]
+        };
 
         const RANDOM_EVENTS = [
             { text: "二姑把你P过的照片发到了家族群", change: { san: -8 } },
-            { text: "抢到了老板发的拼手气红包！", change: { money: 200, san: 5 } },
-            { text: "半夜饿了，偷吃了两块年糕", change: { weight: 2, san: 2 } },
-            { text: "隔壁小孩放鞭炮炸到了你的窗户", change: { san: -15 } },
-            { text: "奶奶偷偷塞给你500块压岁钱", change: { family: 5, money: 500 } }
+            { text: "抢到了老板发的拼手气红包！", change: { money: 400, san: 10 } },
+            { text: "半夜饿了，偷吃了两块年糕", change: { weight: 2, san: 5 } },
+            { text: "隔壁小孩放鞭炮炸到了你的窗户", change: { san: -12, money: 100 } },
+            { text: "奶奶偷偷塞给你500块压岁钱", change: { family: 10, money: 500 } },
+            { text: "被拉去帮三舅家贴春联，贴反了被笑", change: { san: -5, family: 8 } },
+            { text: "表弟借你的手机玩游戏，买皮肤花了200", change: { money: -200, family: -5 } },
+            { text: "参加麻将局意外赢了800块", change: { money: 800, family: -5 } },
+            { text: "五姑婆夸你'长胖了就是好看'", change: { weight: 3, san: 5, family: 5 } },
+            { text: "半夜被鞭炮吵醒，但白天补觉很爽", change: { san: 8 } },
+            { text: "妈妈让你给所有亲戚发拜年短信", change: { san: -5, family: 15 } },
+            { text: "抢到堂姐发的超大红包600", change: { money: 600, san: 12 } },
+            { text: "被拉去广场舞，意外跳得挺开心", change: { san: 10, weight: -2 } },
+            { text: "帮妈妈做饭，获得夸奖", change: { san: 8, family: 10 } },
+            { text: "在家族群发红包，收获一堆谢谢", change: { money: -300, family: 20, san: 10 } },
+            { text: "被邻居夸'这孩子真有礼貌'", change: { san: 8, family: 5 } }
         ];
 
         // --- 核心组件 ---
@@ -184,20 +448,36 @@
             const [showResult, setShowResult] = useState(false);
             const [lastResultText, setLastResultText] = useState("");
             const [isCopied, setIsCopied] = useState(false);
+            const [storyEvents, setStoryEvents] = useState([]);
             const logEndRef = useRef(null);
 
+            // 初始化游戏，每天随机选择一个事件
             const startGame = () => {
                 setStats(INITIAL_STATS);
                 setDayIndex(0);
                 setLog(["> 系统初始化完成...", "> 载入春节模块...", "> 目标：存活至初七"]);
                 setGameState('PLAYING');
-                setCurrentEvent(STORY_EVENTS[0]);
                 setShowResult(false);
                 setIsCopied(false);
+
+                // 每天随机选择一个事件
+                const days = ["腊月廿八", "腊月廿九", "除夕", "除夕夜", "大年初一", "大年初二", "大年初三", "大年初四", "大年初五", "大年初六", "大年初七"];
+                const selectedEvents = days.map(day => {
+                    const events = DAILY_EVENTS[day];
+                    return {
+                        day: day,
+                        ...events[Math.floor(Math.random() * events.length)]
+                    };
+                });
+                setStoryEvents(selectedEvents);
+                setCurrentEvent({ day: "腊月廿八", ...selectedEvents[0] });
             };
 
             useEffect(() => {
-                logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                // 自动滚动到log底部
+                if (logEndRef.current) {
+                    logEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+                }
             }, [log, showResult]);
 
             const checkEndingCondition = (currentStats) => {
@@ -229,11 +509,11 @@
                 }
 
                 setStats(newStats);
-                setLog(prev => [...prev, `[${STORY_EVENTS[dayIndex].day}] 选择: ${option.text}`]);
+                setLog(prev => [...prev, `[${storyEvents[dayIndex].day}] 选择: ${option.text}`]);
                 setLastResultText({ text: option.result, changes: changesLog.join(', ') });
                 setShowResult(true);
 
-                if (!checkEndingCondition(newStats) && Math.random() > 0.65) {
+                if (!checkEndingCondition(newStats) && Math.random() > 0.5) {
                     const randomEvt = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
                     setTimeout(() => {
                         setLog(prev => [...prev, `[突发事件] ${randomEvt.text}`]);
@@ -257,18 +537,104 @@
                     return;
                 }
 
-                if (dayIndex >= STORY_EVENTS.length - 1) {
-                    if (stats.weight >= 135) {
-                        triggerEnding(ENDINGS.FAT);
-                    } else {
-                        triggerEnding(ENDINGS.SURVIVOR);
+                if (dayIndex >= storyEvents.length - 1) {
+                    // 检查全面崩溃结局（至少3项数值崩溃）
+                    const badCount = (stats.san <= 10 ? 1 : 0) +
+                                   (stats.money <= 200 ? 1 : 0) +
+                                   (stats.family <= 10 ? 1 : 0) +
+                                   (stats.weight >= 150 ? 1 : 0);
+                    if (badCount >= 3) {
+                        triggerEnding(ENDINGS.FAILURE);
+                        return;
                     }
+
+                    // === 精准双属性结局（高优先级）===
+                    // 富丧比：有钱但精神崩溃
+                    if (stats.money >= 4000 && stats.san <= 40) {
+                        triggerEnding(ENDINGS.RICH_SAD);
+                        return;
+                    }
+                    // 金光闪闪的孤儿：巨富但六亲不认
+                    if (stats.money >= 5000 && stats.family <= 20) {
+                        triggerEnding(ENDINGS.LONELY_RICH);
+                        return;
+                    }
+                    // 社交牛逼症：亲情爆满且有钱
+                    if (stats.family >= 80 && stats.money >= 1000) {
+                        triggerEnding(ENDINGS.SOCIAL_KING);
+                        return;
+                    }
+                    // 打工人永不屈服：亲情高但没钱
+                    if (stats.family >= 70 && stats.money <= 1000) {
+                        triggerEnding(ENDINGS.SLAVE);
+                        return;
+                    }
+
+                    // === 单属性极端结局 ===
+                    // 赌神附体：超级富豪
+                    if (stats.money >= 6000) {
+                        triggerEnding(ENDINGS.GAMBLER);
+                        return;
+                    }
+                    // 干饭人总冠军：体重爆表
+                    if (stats.weight >= 150) {
+                        triggerEnding(ENDINGS.FOODIE);
+                        return;
+                    }
+                    // 全村公敌：有钱但得罪所有人
+                    if (stats.money >= 4000 && stats.family < 30) {
+                        triggerEnding(ENDINGS.PARIAH);
+                        return;
+                    }
+                    // 家族吉祥物：亲情满值
+                    if (stats.family >= 90) {
+                        triggerEnding(ENDINGS.MUMMY);
+                        return;
+                    }
+                    // 春节首富：普通有钱
+                    if (stats.money >= 4000) {
+                        triggerEnding(ENDINGS.TYCOON);
+                        return;
+                    }
+                    // 悟道飞升：精神突破天际
+                    if (stats.san >= 100) {
+                        triggerEnding(ENDINGS.NERD);
+                        return;
+                    }
+
+                    // === 平衡结局 ===
+                    // 六边形战士：完美平衡所有数值
+                    const isBalanced = stats.san >= 40 && stats.san <= 90 &&
+                                     stats.money >= 1000 && stats.money <= 4000 &&
+                                     stats.family >= 30 && stats.family <= 80 &&
+                                     stats.weight >= 110 && stats.weight <= 140;
+                    if (isBalanced) {
+                        triggerEnding(ENDINGS.BALANCED);
+                        return;
+                    }
+
+                    // === 单属性失败结局（兜底）===
+                    if (stats.san <= 20) {
+                        triggerEnding(ENDINGS.INSANE);
+                        return;
+                    }
+                    if (stats.money <= 300) {
+                        triggerEnding(ENDINGS.BROKE);
+                        return;
+                    }
+                    if (stats.family <= 15) {
+                        triggerEnding(ENDINGS.DISOWNED);
+                        return;
+                    }
+
+                    // 默认结局
+                    triggerEnding(ENDINGS.SURVIVOR);
                     return;
                 }
 
                 setShowResult(false);
                 setDayIndex(prev => prev + 1);
-                setCurrentEvent(STORY_EVENTS[dayIndex + 1]);
+                setCurrentEvent({ day: storyEvents[dayIndex + 1].day, ...storyEvents[dayIndex + 1] });
             };
 
             const triggerEnding = (endingData) => {
@@ -295,32 +661,32 @@
             };
 
             return (
-                <div className="min-h-screen bg-gray-950 text-gray-200 font-sans flex justify-center items-center p-4">
-                    <div className="w-full max-w-md bg-gray-900 border border-gray-800 rounded-xl shadow-2xl overflow-hidden flex flex-col h-[90vh] md:h-[800px] relative ring-1 ring-white/10">
+                <div className="min-h-screen bg-gray-950 text-gray-200 font-sans flex justify-center items-center p-2 sm:p-4">
+                    <div className="w-full max-w-md bg-gray-900 border border-gray-800 rounded-xl shadow-2xl overflow-hidden flex flex-col h-[calc(100vh-2rem)] relative ring-1 ring-white/10">
 
                         {/* --- 顶部状态栏 --- */}
-                        <div className="bg-gray-800/80 backdrop-blur-md p-4 border-b border-gray-700 z-10 sticky top-0">
-                            <div className="flex justify-between items-center mb-4">
-                                <h1 className="text-lg font-bold text-white flex items-center gap-2">
+                        <div className="bg-gray-800/80 backdrop-blur-md p-3 sm:p-4 border-b border-gray-700 z-10 shrink-0">
+                            <div className="flex justify-between items-center mb-3">
+                                <h1 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                                 <span className="bg-red-600 text-white px-2 py-0.5 rounded text-xs font-bold tracking-wider">春节版</span>
                                 回村模拟器
                                 </h1>
                                 <span className="text-xs bg-gray-700 px-2 py-1 rounded text-gray-300 font-mono border border-gray-600">
-                                Day {dayIndex + 1}/{STORY_EVENTS.length}
+                                Day {dayIndex + 1}/{storyEvents.length || 11}
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-x-6 gap-y-2">
-                                <ProgressBar value={stats.san} max={100} color="bg-purple-500" icon={Brain} label="精神状态" warningThreshold={20} />
-                                <ProgressBar value={stats.money} max={5000} color="bg-green-500" icon={Wallet} label="余额" warningThreshold={500} />
-                                <ProgressBar value={stats.family} max={100} color="bg-red-500" icon={Heart} label="亲情值" warningThreshold={20} />
-                                <ProgressBar value={stats.weight} max={160} color="bg-orange-500" icon={Scale} label="体重(斤)" />
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                                <ProgressBar value={stats.san} max={150} color="bg-purple-500" icon={Brain} label="精神状态" warningThreshold={30} />
+                                <ProgressBar value={stats.money} max={7000} color="bg-green-500" icon={Wallet} label="余额" warningThreshold={500} />
+                                <ProgressBar value={stats.family} max={120} color="bg-red-500" icon={Heart} label="亲情值" warningThreshold={20} />
+                                <ProgressBar value={stats.weight} max={170} color="bg-orange-500" icon={Scale} label="体重(斤)" />
                             </div>
                         </div>
 
                         {/* --- 游戏主区域 --- */}
-                        <div className="flex-1 overflow-y-auto p-4 bg-gray-950 relative scrollbar-hide">
-                            <div className="space-y-3 mb-32 opacity-60 text-sm font-mono pb-4">
+                        <div className="flex-1 overflow-y-auto p-2 sm:p-4 bg-gray-950 relative scrollbar-hide">
+                            <div className="space-y-2 mb-24 sm:mb-32 opacity-60 text-xs sm:text-sm font-mono pb-4">
                                 {log.map((entry, idx) => (
                                 <div key={idx} className={`leading-relaxed border-l-2 pl-2 ${
                                     entry.includes('突发') ? 'border-yellow-500 text-yellow-500' :
@@ -333,42 +699,42 @@
                                 <div ref={logEndRef} />
                             </div>
 
-                            <div className="fixed bottom-0 left-0 right-0 p-4 md:absolute md:w-full bg-gradient-to-t from-gray-900 via-gray-900 to-transparent pt-12">
+                            <div className="fixed bottom-0 left-0 right-0 p-2 sm:p-4 md:absolute md:w-full bg-gradient-to-t from-gray-900 via-gray-900 to-transparent pt-8 sm:pt-12">
                                 <div className="max-w-md mx-auto">
 
                                     {gameState === 'INTRO' && (
-                                        <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center animate-fade-in shadow-2xl">
-                                            <div className="mb-4 flex justify-center">
-                                                <div className="bg-red-500/10 p-4 rounded-full text-red-500 animate-pulse">
-                                                    <User size={40} />
+                                        <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 sm:p-6 text-center animate-fade-in shadow-2xl">
+                                            <div className="mb-3 sm:mb-4 flex justify-center">
+                                                <div className="bg-red-500/10 p-3 sm:p-4 rounded-full text-red-500 animate-pulse">
+                                                    <User size={32} />
                                                 </div>
                                             </div>
-                                            <h2 className="text-2xl font-bold text-white mb-2">春节生存挑战</h2>
-                                            <p className="text-gray-400 mb-6 text-sm leading-relaxed">
+                                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">春节生存挑战</h2>
+                                            <p className="text-gray-400 mb-4 sm:mb-6 text-xs sm:text-sm leading-relaxed">
                                                 你的目标：在七大姑八大姨的围攻下存活至初七。<br/>
                                                 <span className="text-red-400 text-xs">警告：如果在饭桌上怼亲戚，请做好被逐出家门的准备。</span>
                                             </p>
-                                            <button onClick={startGame} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 px-4 rounded-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-red-900/50">
-                                                开始受苦 <ArrowRight size={18} />
+                                            <button onClick={startGame} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-3 sm:py-3.5 sm:px-4 rounded-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-red-900/50 text-sm sm:text-base">
+                                                开始受苦 <ArrowRight size={16} />
                                             </button>
                                         </div>
                                     )}
 
                                     {gameState === 'PLAYING' && !showResult && (
-                                        <div className="bg-gray-800 border border-gray-600 rounded-xl p-5 shadow-2xl animate-slide-up ring-1 ring-white/5">
-                                            <div className="flex justify-between items-start mb-3">
+                                        <div className="bg-gray-800 border border-gray-600 rounded-xl p-3 sm:p-5 shadow-2xl animate-slide-up ring-1 ring-white/5">
+                                            <div className="flex justify-between items-start mb-2 sm:mb-3">
                                                 <span className="text-red-400 text-[10px] font-bold tracking-widest uppercase border border-red-900 bg-red-950/50 px-2 py-0.5 rounded">
                                                     Current Event
                                                 </span>
                                                 <span className="text-gray-500 text-xs font-mono">{currentEvent?.day}</span>
                                             </div>
-                                            <h3 className="text-lg font-bold text-white mb-2">{currentEvent?.title}</h3>
-                                            <p className="text-gray-300 mb-6 text-sm leading-relaxed">
+                                            <h3 className="text-base sm:text-lg font-bold text-white mb-2">{currentEvent?.title}</h3>
+                                            <p className="text-gray-300 mb-4 sm:mb-6 text-xs sm:text-sm leading-relaxed">
                                                 {currentEvent?.desc}
                                             </p>
-                                            <div className="space-y-2.5">
+                                            <div className="space-y-2">
                                                 {currentEvent?.options.map((opt, idx) => (
-                                                <button key={idx} onClick={() => handleOptionClick(opt)} className="w-full text-left bg-gray-700/50 hover:bg-gray-700 active:bg-gray-600 p-3.5 rounded-lg border border-gray-600 hover:border-gray-500 transition-all text-sm group relative overflow-hidden">
+                                                <button key={idx} onClick={() => handleOptionClick(opt)} className="w-full text-left bg-gray-700/50 hover:bg-gray-700 active:bg-gray-600 p-2.5 sm:p-3.5 rounded-lg border border-gray-600 hover:border-gray-500 transition-all text-xs sm:text-sm group relative overflow-hidden">
                                                     <div className="flex justify-between items-center relative z-10">
                                                         <span className="text-gray-200 group-hover:text-white font-medium">{opt.text}</span>
                                                     </div>
@@ -379,42 +745,42 @@
                                     )}
 
                                     {gameState === 'PLAYING' && showResult && (
-                                        <div className="bg-gray-800 border border-blue-500/30 rounded-xl p-6 text-center shadow-2xl animate-fade-in">
-                                            <div className="mb-3 flex justify-center text-blue-400">
-                                                <MessageCircle size={32} />
+                                        <div className="bg-gray-800 border border-blue-500/30 rounded-xl p-4 sm:p-6 text-center shadow-2xl animate-fade-in">
+                                            <div className="mb-2 sm:mb-3 flex justify-center text-blue-400">
+                                                <MessageCircle size={28} />
                                             </div>
-                                            <h3 className="text-lg font-bold text-white mb-2">结果</h3>
-                                            <p className="text-gray-300 mb-2 text-sm">{lastResultText.text}</p>
-                                            <p className="text-xs text-gray-500 font-mono mb-6 pb-4 border-b border-gray-700">{lastResultText.changes}</p>
-                                            <button onClick={handleContinue} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-lg shadow-blue-900/50">
+                                            <h3 className="text-base sm:text-lg font-bold text-white mb-2">结果</h3>
+                                            <p className="text-gray-300 mb-2 text-xs sm:text-sm">{lastResultText.text}</p>
+                                            <p className="text-xs text-gray-500 font-mono mb-4 sm:mb-6 pb-4 border-b border-gray-700">{lastResultText.changes}</p>
+                                            <button onClick={handleContinue} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 sm:py-3 px-3 sm:px-4 rounded-lg transition-colors shadow-lg shadow-blue-900/50 text-sm sm:text-base">
                                                 继续...
                                             </button>
                                         </div>
                                     )}
 
                                     {gameState === 'ENDING' && (
-                                        <div className="bg-gray-800 border-2 border-red-500/50 rounded-xl p-6 text-center shadow-2xl animate-scale-in">
-                                            <div className="mb-4 flex justify-center">
+                                        <div className="bg-gray-800 border-2 border-red-500/50 rounded-xl p-4 sm:p-6 text-center shadow-2xl animate-scale-in">
+                                            <div className="mb-3 sm:mb-4 flex justify-center">
                                                 {currentEvent.title.includes('大师') ?
-                                                <Trophy size={56} className="text-yellow-400 animate-bounce" /> :
-                                                <AlertTriangle size={56} className="text-red-500 animate-pulse" />
+                                                <Trophy size={48} className="text-yellow-400 animate-bounce" /> :
+                                                <AlertTriangle size={48} className="text-red-500 animate-pulse" />
                                                 }
                                             </div>
-                                            <h2 className={`text-2xl font-bold mb-2 ${currentEvent.color || 'text-white'}`}>
+                                            <h2 className={`text-xl sm:text-2xl font-bold mb-2 ${currentEvent.color || 'text-white'}`}>
                                                 {currentEvent.title}
                                             </h2>
-                                            <div className="bg-black/20 p-4 rounded-lg mb-6 text-sm text-gray-300 border border-white/5 leading-relaxed">
+                                            <div className="bg-black/20 p-3 sm:p-4 rounded-lg mb-4 sm:mb-6 text-xs sm:text-sm text-gray-300 border border-white/5 leading-relaxed">
                                                 {currentEvent.desc}
                                             </div>
-                                            <div className="grid grid-cols-2 gap-3 text-xs font-mono text-gray-400 mb-6">
-                                                <div className="bg-gray-700/50 p-2 rounded border border-gray-600">剩余精神状态: {stats.san}</div>
-                                                <div className="bg-gray-700/50 p-2 rounded border border-gray-600">最终存款: ￥{stats.money}</div>
+                                            <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs font-mono text-gray-400 mb-4 sm:mb-6">
+                                                <div className="bg-gray-700/50 p-2 rounded border border-gray-600 text-xs">剩余精神: {stats.san}</div>
+                                                <div className="bg-gray-700/50 p-2 rounded border border-gray-600 text-xs">最终存款: ￥{stats.money}</div>
                                             </div>
-                                            <div className="space-y-3">
-                                                <button onClick={startGame} className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
-                                                    <RotateCcw size={18} /> 再来一次
+                                            <div className="space-y-2 sm:space-y-3">
+                                                <button onClick={startGame} className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2.5 sm:py-3 px-3 sm:px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm sm:text-base">
+                                                    <RotateCcw size={16} /> 再来一次
                                                 </button>
-                                                <button onClick={handleShare} className={`w-full border ${isCopied ? 'border-green-500 text-green-500' : 'border-gray-600 text-gray-400 hover:text-white'} py-2 rounded text-sm flex items-center justify-center gap-2 transition-all duration-300`}>
+                                                <button onClick={handleShare} className={`w-full border ${isCopied ? 'border-green-500 text-green-500' : 'border-gray-600 text-gray-400 hover:text-white'} py-2 rounded text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300`}>
                                                     {isCopied ? <Check size={14} /> : <Share2 size={14} />}
                                                     {isCopied ? '战报已复制！' : '分享我的惨痛经历'}
                                                 </button>
